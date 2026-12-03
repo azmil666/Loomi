@@ -1,53 +1,123 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileUpload } from "@/components/ui/file-upload";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { MorphingSquare } from "@/components/ui/morphing-square";
-import { Copy, Download, Image as ImageIcon } from "lucide-react";
+import {
+    Code2,
+    Copy,
+    Download,
+    Image as ImageIcon,
+    RefreshCw,
+} from "lucide-react";
 import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
 import { useRouter } from "next/navigation";
+import {
+    ASCII_FONT_STACK,
+    ASCII_PRESETS,
+    AsciiParams,
+    AsciiResponse,
+    CHARSET_OPTIONS,
+    CharsetOption,
+    DEFAULT_ASCII_PARAMS,
+    DEFAULT_FONT_SIZE,
+    DITHER_OPTIONS,
+    DitherMode,
+    MAX_ASCII_WIDTH,
+    MAX_FILE_SIZE_BYTES,
+    MAX_FONT_SIZE,
+    MIN_ASCII_WIDTH,
+    MIN_FONT_SIZE,
+    ViewMode,
+} from "./ascii/constants";
+import {
+    CellMetrics,
+    buildAsciiHtml,
+    decodeColorsBase64,
+    estimatePngDimensions,
+    measureCellMetrics,
+    renderAsciiToCanvas,
+} from "./ascii/metrics";
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-type CharsetOption = "standard" | "detailed" | "blocks" | "binary";
-type ViewMode = "ascii" | "split" | "original";
-
-const CHARSET_OPTIONS: Array<{ label: string; value: CharsetOption }> = [
-    { label: "Standard", value: "standard" },
-    { label: "Detailed", value: "detailed" },
-    { label: "Blocks", value: "blocks" },
-    { label: "Binary", value: "binary" },
+const ALLOWED_TYPES = [
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/avif",
+    "image/gif",
+    "image/tiff",
 ];
+
+interface ColorRun {
+    text: string;
+    color: string;
+}
+
+function buildColoredLines(
+    ascii: string,
+    cols: number,
+    rows: number,
+    colorBytes: Uint8Array
+): ColorRun[][] {
+    const lines = ascii.split("\n");
+    const result: ColorRun[][] = [];
+
+    for (let y = 0; y < lines.length && y < rows; y++) {
+        const line = lines[y];
+        const rowBase = y * cols;
+        const runs: ColorRun[] = [];
+        let runText = "";
+        let runColor = "";
+
+        for (let x = 0; x < line.length && x < cols; x++) {
+            const cOff = (rowBase + x) * 3;
+            const cellColor = `rgb(${colorBytes[cOff]},${colorBytes[cOff + 1]},${colorBytes[cOff + 2]})`;
+            if (cellColor !== runColor) {
+                if (runText.length > 0) {
+                    runs.push({ text: runText, color: runColor });
+                }
+                runColor = cellColor;
+                runText = line[x];
+            } else {
+                runText += line[x];
+            }
+        }
+        if (runText.length > 0) {
+            runs.push({ text: runText, color: runColor });
+        }
+        result.push(runs);
+    }
+
+    return result;
+}
 
 export default function AsciiTool() {
     const [file, setFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    const [ascii, setAscii] = useState("");
-    const [dimensions, setDimensions] = useState<{
-        width: number;
-        height: number;
-    } | null>(null);
-    const [width, setWidth] = useState(100);
-    const [charset, setCharset] = useState<CharsetOption>("standard");
-    const [contrast, setContrast] = useState(1.0);
-    const [invert, setInvert] = useState(false);
-    const [fontSize, setFontSize] = useState(9);
+    const [result, setResult] = useState<AsciiResponse | null>(null);
+    const [params, setParams] = useState<AsciiParams>(DEFAULT_ASCII_PARAMS);
+    const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
+    const [exportScale, setExportScale] = useState<1 | 2>(1);
     const [viewMode, setViewMode] = useState<ViewMode>("ascii");
     const [loading, setLoading] = useState(false);
+    const [metrics, setMetrics] = useState<CellMetrics>(() =>
+        measureCellMetrics(DEFAULT_FONT_SIZE)
+    );
+
+    const abortRef = useRef<AbortController | null>(null);
+    const requestSeqRef = useRef(0);
+    const colorCanvasRef = useRef<HTMLCanvasElement | null>(null);
     const router = useRouter();
 
-    const allowedTypes = [
-        "image/png",
-        "image/jpeg",
-        "image/webp",
-        "image/avif",
-        "image/gif",
-        "image/tiff",
-    ];
+    useEffect(() => {
+        setMetrics(measureCellMetrics(fontSize));
+    }, [fontSize]);
 
     useEffect(() => {
         return () => {
@@ -57,83 +127,218 @@ export default function AsciiTool() {
         };
     }, [preview]);
 
+    useEffect(() => {
+        return () => {
+            abortRef.current?.abort();
+        };
+    }, []);
+
+    const decodedColors = useMemo(() => {
+        if (!result?.colors) return null;
+        try {
+            return decodeColorsBase64(result.colors);
+        } catch {
+            return null;
+        }
+    }, [result]);
+
+    const useCanvasColorPreview = Boolean(
+        decodedColors && result && result.width * result.height > 12000
+    );
+
+    const coloredRuns = useMemo(() => {
+        if (!result || !decodedColors || useCanvasColorPreview) return null;
+        return buildColoredLines(
+            result.ascii,
+            result.width,
+            result.height,
+            decodedColors
+        );
+    }, [result, decodedColors, useCanvasColorPreview]);
+
+    useEffect(() => {
+        if (
+            !useCanvasColorPreview ||
+            !result ||
+            !decodedColors ||
+            !colorCanvasRef.current ||
+            viewMode === "original"
+        ) {
+            return;
+        }
+        renderAsciiToCanvas(
+            colorCanvasRef.current,
+            result.ascii,
+            result.width,
+            result.height,
+            params.theme,
+            decodedColors,
+            fontSize,
+            1,
+            0
+        );
+    }, [
+        useCanvasColorPreview,
+        result,
+        decodedColors,
+        params.theme,
+        fontSize,
+        viewMode,
+    ]);
+
+    const pngEstimate = useMemo(() => {
+        if (!result) return null;
+        return estimatePngDimensions(result.width, result.height, exportScale);
+    }, [result, exportScale]);
+
+    const runConversion = useCallback(
+        async (targetFile: File, currentParams: AsciiParams, showSuccessToast: boolean) => {
+            if (
+                currentParams.charset === "custom" &&
+                (currentParams.customCharset.length < 2 ||
+                    currentParams.customCharset.length > 64)
+            ) {
+                toast.error("Custom charset must be between 2 and 64 characters");
+                return;
+            }
+
+            abortRef.current?.abort();
+            const controller = new AbortController();
+            abortRef.current = controller;
+            const seq = ++requestSeqRef.current;
+
+            const formData = new FormData();
+            formData.append("image", targetFile);
+            formData.append("width", String(currentParams.width));
+            formData.append("charset", currentParams.charset);
+            if (currentParams.charset === "custom") {
+                formData.append("customCharset", currentParams.customCharset);
+            }
+            formData.append("contrast", String(currentParams.contrast));
+            formData.append("brightness", String(currentParams.brightness));
+            formData.append("gamma", String(currentParams.gamma));
+            formData.append("sharpen", String(currentParams.sharpen));
+            formData.append("autoLevels", String(currentParams.autoLevels));
+            formData.append("dither", currentParams.dither);
+            formData.append("edge", String(currentParams.edge));
+            formData.append("color", String(currentParams.color));
+            formData.append("theme", currentParams.theme);
+            formData.append("invert", String(currentParams.invert));
+
+            setLoading(true);
+
+            try {
+                const res = await fetch(`${API_URL}/api/ascii`, {
+                    method: "POST",
+                    body: formData,
+                    signal: controller.signal,
+                });
+
+                if (controller.signal.aborted || seq !== requestSeqRef.current) {
+                    return;
+                }
+
+                const data = await res.json().catch(() => null);
+
+                if (!res.ok) {
+                    toast.error(data?.error || "ASCII conversion failed");
+                    return;
+                }
+
+                if (!data || typeof data.ascii !== "string") {
+                    toast.error("Invalid response from server");
+                    return;
+                }
+
+                setResult(data as AsciiResponse);
+                if (showSuccessToast) {
+                    toast.success("ASCII generated successfully");
+                }
+            } catch (err) {
+                if (err instanceof DOMException && err.name === "AbortError") {
+                    return;
+                }
+                if (seq === requestSeqRef.current) {
+                    toast.error("Server unavailable", {
+                        description: "Check if backend service is running.",
+                    });
+                }
+            } finally {
+                if (seq === requestSeqRef.current) {
+                    setLoading(false);
+                }
+            }
+        },
+        []
+    );
+
+    useEffect(() => {
+        if (!file) return;
+        if (
+            params.charset === "custom" &&
+            (params.customCharset.length < 2 || params.customCharset.length > 64)
+        ) {
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            runConversion(file, params, false);
+        }, 350);
+
+        return () => {
+            clearTimeout(timer);
+        };
+    }, [file, params, runConversion]);
+
     const handleFileChange = (files: File[]) => {
+        abortRef.current?.abort();
+        requestSeqRef.current += 1;
+        setLoading(false);
+
         if (!files.length) {
             setFile(null);
             setPreview(null);
-            setAscii("");
-            setDimensions(null);
+            setResult(null);
             return;
         }
 
         const selected = files[0];
 
-        if (!allowedTypes.includes(selected.type)) {
-            toast.error("Invalid file type", {
+        if (!ALLOWED_TYPES.includes(selected.type)) {
+            toast.error("Unsupported file type", {
                 description:
                     "Only PNG, JPEG, WEBP, AVIF, GIF and TIFF files are allowed.",
             });
             return;
         }
 
+        if (selected.size > MAX_FILE_SIZE_BYTES) {
+            toast.error("Image must be under 5 MB", {
+                description: "Please upload a smaller image.",
+            });
+            return;
+        }
+
         setFile(selected);
         setPreview(URL.createObjectURL(selected));
-        setAscii("");
-        setDimensions(null);
+        setResult(null);
     };
 
-    const handleConvert = async () => {
-        if (!file) return;
+    const updateParam = <K extends keyof AsciiParams>(
+        key: K,
+        value: AsciiParams[K]
+    ) => {
+        setParams((prev) => ({ ...prev, [key]: value }));
+    };
 
-        const formData = new FormData();
-        formData.append("image", file);
-        formData.append("width", String(width));
-        formData.append("charset", charset);
-        formData.append("invert", String(invert));
-        formData.append("contrast", String(contrast));
-
-        setLoading(true);
-
-        try {
-            const res = await fetch(`${API_URL}/api/ascii`, {
-                method: "POST",
-                body: formData,
-            });
-
-            const data = await res.json().catch(() => null);
-
-            if (!res.ok) {
-                toast.error(data?.error || "ASCII conversion failed");
-                return;
-            }
-
-            if (!data || typeof data.ascii !== "string") {
-                toast.error("Invalid response from server");
-                return;
-            }
-
-            setAscii(data.ascii);
-            setDimensions(
-                typeof data.width === "number" && typeof data.height === "number"
-                    ? { width: data.width, height: data.height }
-                    : null
-            );
-
-            toast.success("ASCII generated successfully");
-        } catch {
-            toast.error("Server unavailable", {
-                description: "Check if backend service is running.",
-            });
-        } finally {
-            setLoading(false);
-        }
+    const applyPreset = (presetParams: Partial<AsciiParams>) => {
+        setParams((prev) => ({ ...prev, ...presetParams }));
     };
 
     const copyAscii = async () => {
-        if (!ascii) return;
-
+        if (!result?.ascii) return;
         try {
-            await navigator.clipboard.writeText(ascii);
+            await navigator.clipboard.writeText(result.ascii);
             toast.success("ASCII copied to clipboard");
         } catch {
             toast.error("Failed to copy ASCII");
@@ -141,82 +346,75 @@ export default function AsciiTool() {
     };
 
     const downloadTxt = () => {
-        if (!ascii) return;
-
-        const blob = new Blob([ascii], { type: "text/plain;charset=utf-8" });
+        if (!result?.ascii) return;
+        const blob = new Blob([result.ascii], {
+            type: "text/plain;charset=utf-8",
+        });
         const url = window.URL.createObjectURL(blob);
-
         const a = document.createElement("a");
         a.href = url;
         a.download = "loomi-ascii.txt";
         a.click();
-
         setTimeout(() => {
             window.URL.revokeObjectURL(url);
         }, 1000);
-
         toast.success("TXT downloaded");
     };
 
+    const downloadHtml = () => {
+        if (!result) return;
+        const html = buildAsciiHtml(
+            result.ascii,
+            result.width,
+            result.height,
+            params.theme,
+            decodedColors,
+            fontSize
+        );
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "loomi-ascii.html";
+        a.click();
+        setTimeout(() => {
+            window.URL.revokeObjectURL(url);
+        }, 1000);
+        toast.success("HTML downloaded");
+    };
+
     const exportPng = () => {
-        if (!ascii) return;
-
-        const lines = ascii.split("\n");
-        const exportFontSize = 14;
-        const lineHeight = 14;
-        const padding = 24;
-        const fontSpec = `${exportFontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
-
-        const measureCanvas = document.createElement("canvas");
-        const measureCtx = measureCanvas.getContext("2d");
-        if (!measureCtx) {
-            toast.error("Canvas export unavailable");
-            return;
-        }
-
-        measureCtx.font = fontSpec;
-        let maxLineWidth = 0;
-        for (const line of lines) {
-            const w = measureCtx.measureText(line).width;
-            if (w > maxLineWidth) {
-                maxLineWidth = w;
-            }
-        }
-
+        if (!result) return;
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.ceil(maxLineWidth + padding * 2));
-        canvas.height = Math.max(
-            1,
-            Math.ceil(lines.length * lineHeight + padding * 2)
+        const rendered = renderAsciiToCanvas(
+            canvas,
+            result.ascii,
+            result.width,
+            result.height,
+            params.theme,
+            decodedColors,
+            14,
+            exportScale,
+            24
         );
 
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
+        if (!rendered) {
             toast.error("Canvas export unavailable");
             return;
-        }
-
-        ctx.fillStyle = "#0a0a0a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.font = fontSpec;
-        ctx.fillStyle = "#f5f5f5";
-        ctx.textBaseline = "top";
-
-        for (let i = 0; i < lines.length; i++) {
-            ctx.fillText(lines[i], padding, padding + i * lineHeight);
         }
 
         canvas.toBlob((blob) => {
             if (!blob) {
-                toast.error("Failed to export PNG");
+                toast.error("PNG export failed", {
+                    description: "Canvas size exceeded browser limits.",
+                });
                 return;
             }
 
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "loomi-ascii.png";
+            a.download = `loomi-ascii-${exportScale}x.png`;
             a.click();
 
             setTimeout(() => {
@@ -227,20 +425,14 @@ export default function AsciiTool() {
         }, "image/png");
     };
 
+    const isAnimatedOrMultiPage =
+        file?.type === "image/gif" || file?.type === "image/tiff";
+
+    const isLightTheme = params.theme === "light";
+
     return (
         <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
-            {loading && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-                    <div className="flex flex-col items-center gap-6">
-                        <MorphingSquare />
-                        <p className="text-sm text-neutral-300 tracking-wide">
-                            Generating ASCII...
-                        </p>
-                    </div>
-                </div>
-            )}
-
-            <div className="mx-auto w-full max-w-5xl">
+            <div className="mx-auto w-full max-w-6xl">
                 <header className="mb-12 flex items-start gap-4">
                     <button
                         onClick={() => router.back()}
@@ -254,7 +446,7 @@ export default function AsciiTool() {
                             Image → ASCII
                         </h1>
                         <p className="mt-2 text-neutral-400">
-                            Transform images into high-precision ASCII art with custom detail and palettes.
+                            High-precision ASCII generator with calibrated cell metrics, dithering, tone controls, and color export.
                         </p>
                     </div>
                 </header>
@@ -268,20 +460,44 @@ export default function AsciiTool() {
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="flex flex-col gap-6 p-8 border-t border-neutral-800 mt-2"
+                            className="flex flex-col gap-6 p-6 sm:p-8 border-t border-neutral-800 mt-2"
                         >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+                            {isAnimatedOrMultiPage && (
+                                <p className="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3.5 py-2">
+                                    Only the first frame/page of GIF or TIFF files is converted.
+                                </p>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mr-2">
+                                    Presets
+                                </span>
+                                {ASCII_PRESETS.map((preset) => (
+                                    <button
+                                        key={preset.label}
+                                        type="button"
+                                        onClick={() => applyPreset(preset.params)}
+                                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-900 border border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white transition"
+                                    >
+                                        {preset.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
                                 <div className="flex flex-col">
                                     <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
-                                        Width: {width} cols
+                                        Width: {params.width} cols
                                     </label>
                                     <input
                                         type="range"
-                                        min="40"
-                                        max="200"
+                                        min={MIN_ASCII_WIDTH}
+                                        max={MAX_ASCII_WIDTH}
                                         step="5"
-                                        value={width}
-                                        onChange={(e) => setWidth(Number(e.target.value))}
+                                        value={params.width}
+                                        onChange={(e) =>
+                                            updateParam("width", Number(e.target.value))
+                                        }
                                         className="w-full accent-white cursor-pointer"
                                     />
                                 </div>
@@ -291,9 +507,12 @@ export default function AsciiTool() {
                                         Character Set
                                     </label>
                                     <select
-                                        value={charset}
+                                        value={params.charset}
                                         onChange={(e) =>
-                                            setCharset(e.target.value as CharsetOption)
+                                            updateParam(
+                                                "charset",
+                                                e.target.value as CharsetOption
+                                            )
                                         }
                                         className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none transition-all duration-200"
                                     >
@@ -307,59 +526,224 @@ export default function AsciiTool() {
 
                                 <div className="flex flex-col">
                                     <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
-                                        Contrast: {contrast.toFixed(1)}x
+                                        Dither Mode
+                                    </label>
+                                    <select
+                                        value={params.dither}
+                                        onChange={(e) =>
+                                            updateParam(
+                                                "dither",
+                                                e.target.value as DitherMode
+                                            )
+                                        }
+                                        className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none transition-all duration-200"
+                                    >
+                                        {DITHER_OPTIONS.map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                        Contrast: {params.contrast.toFixed(2)}x
                                     </label>
                                     <input
                                         type="range"
                                         min="0.5"
                                         max="2.0"
-                                        step="0.1"
-                                        value={contrast}
-                                        onChange={(e) => setContrast(Number(e.target.value))}
+                                        step="0.05"
+                                        value={params.contrast}
+                                        onChange={(e) =>
+                                            updateParam("contrast", Number(e.target.value))
+                                        }
                                         className="w-full accent-white cursor-pointer"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
                                     <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
-                                        Brightness Mapping
+                                        Brightness: {params.brightness >= 0 ? "+" : ""}
+                                        {Math.round(params.brightness * 100)}%
                                     </label>
+                                    <input
+                                        type="range"
+                                        min="-0.5"
+                                        max="0.5"
+                                        step="0.05"
+                                        value={params.brightness}
+                                        onChange={(e) =>
+                                            updateParam("brightness", Number(e.target.value))
+                                        }
+                                        className="w-full accent-white cursor-pointer"
+                                    />
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                        Gamma: {params.gamma.toFixed(2)}
+                                    </label>
+                                    <input
+                                        type="range"
+                                        min="0.5"
+                                        max="2.5"
+                                        step="0.05"
+                                        value={params.gamma}
+                                        onChange={(e) =>
+                                            updateParam("gamma", Number(e.target.value))
+                                        }
+                                        className="w-full accent-white cursor-pointer"
+                                    />
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                        Sharpen: {params.sharpen}
+                                    </label>
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        step="5"
+                                        value={params.sharpen}
+                                        onChange={(e) =>
+                                            updateParam("sharpen", Number(e.target.value))
+                                        }
+                                        className="w-full accent-white cursor-pointer"
+                                    />
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                        Edge Boost: {params.edge}%
+                                    </label>
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        step="5"
+                                        value={params.edge}
+                                        onChange={(e) =>
+                                            updateParam("edge", Number(e.target.value))
+                                        }
+                                        className="w-full accent-white cursor-pointer"
+                                    />
+                                </div>
+                            </div>
+
+                            {params.charset === "custom" && (
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                        Custom Ramp (2–64 chars, dark → light)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        maxLength={64}
+                                        value={params.customCharset}
+                                        onChange={(e) =>
+                                            updateParam("customCharset", e.target.value)
+                                        }
+                                        placeholder=" .:-=+*#%@"
+                                        className="bg-neutral-900 border border-neutral-800 text-sm font-mono rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                                    />
+                                </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                                <div className="flex flex-wrap items-center gap-2.5">
                                     <button
                                         type="button"
-                                        aria-pressed={invert}
-                                        onClick={() => setInvert((prev) => !prev)}
+                                        aria-pressed={params.autoLevels}
+                                        onClick={() =>
+                                            updateParam("autoLevels", !params.autoLevels)
+                                        }
                                         className={cn(
-                                            "h-[42px] px-4 rounded-lg border text-sm font-medium transition-all duration-200 flex items-center justify-between",
-                                            invert
+                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            params.autoLevels
                                                 ? "bg-white text-black border-white"
                                                 : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
                                         )}
                                     >
-                                        <span>Invert Brightness</span>
-                                        <span className="text-xs font-mono uppercase">
-                                            {invert ? "ON" : "OFF"}
-                                        </span>
+                                        Auto-Levels: {params.autoLevels ? "ON" : "OFF"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-pressed={params.color}
+                                        onClick={() => updateParam("color", !params.color)}
+                                        className={cn(
+                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            params.color
+                                                ? "bg-white text-black border-white"
+                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                        )}
+                                    >
+                                        Color: {params.color ? "ON" : "OFF"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-pressed={params.theme === "light"}
+                                        onClick={() =>
+                                            updateParam(
+                                                "theme",
+                                                params.theme === "dark" ? "light" : "dark"
+                                            )
+                                        }
+                                        className={cn(
+                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            params.theme === "light"
+                                                ? "bg-white text-black border-white"
+                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                        )}
+                                    >
+                                        Theme: {params.theme === "dark" ? "Dark" : "Light"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-pressed={params.invert}
+                                        onClick={() => updateParam("invert", !params.invert)}
+                                        className={cn(
+                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            params.invert
+                                                ? "bg-white text-black border-white"
+                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                        )}
+                                    >
+                                        Invert: {params.invert ? "ON" : "OFF"}
                                     </button>
                                 </div>
-                            </div>
 
-                            <div className="flex justify-end">
                                 <button
-                                    onClick={handleConvert}
+                                    type="button"
+                                    onClick={() => runConversion(file, params, true)}
                                     disabled={loading}
                                     className={cn(
-                                        "w-full sm:w-auto h-12 px-10 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center",
+                                        "w-full sm:w-auto h-11 px-7 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2",
                                         "bg-white text-black hover:bg-neutral-200 active:scale-95",
                                         "disabled:bg-neutral-800 disabled:text-neutral-500 disabled:cursor-not-allowed"
                                     )}
                                 >
-                                    {ascii ? "Regenerate ASCII" : "Generate ASCII"}
+                                    {loading ? (
+                                        <>
+                                            <MorphingSquare className="w-4 h-4" />
+                                            <span>Rendering...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <RefreshCw className="w-4 h-4" />
+                                            <span>Regenerate</span>
+                                        </>
+                                    )}
                                 </button>
                             </div>
                         </motion.div>
                     )}
 
-                    {ascii && (
+                    {result && (
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -367,9 +751,13 @@ export default function AsciiTool() {
                         >
                             <div className="flex flex-wrap items-center justify-between gap-4">
                                 <div className="flex flex-wrap items-center gap-3">
-                                    {dimensions && (
+                                    <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-neutral-900 border border-neutral-800 text-neutral-300">
+                                        {result.width} × {result.height}
+                                    </span>
+
+                                    {pngEstimate && (
                                         <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-neutral-900 border border-neutral-800 text-neutral-400">
-                                            {dimensions.width} × {dimensions.height}
+                                            PNG ~{pngEstimate.width} × {pngEstimate.height} px
                                         </span>
                                     )}
 
@@ -402,8 +790,8 @@ export default function AsciiTool() {
                                             </span>
                                             <input
                                                 type="range"
-                                                min="6"
-                                                max="14"
+                                                min={MIN_FONT_SIZE}
+                                                max={MAX_FONT_SIZE}
                                                 step="1"
                                                 aria-label="Font size"
                                                 value={fontSize}
@@ -418,13 +806,31 @@ export default function AsciiTool() {
                                         </div>
                                     )}
 
+                                    <div className="inline-flex rounded-lg border border-neutral-800 bg-neutral-900 p-0.5">
+                                        {([1, 2] as const).map((s) => (
+                                            <button
+                                                key={s}
+                                                type="button"
+                                                onClick={() => setExportScale(s)}
+                                                className={cn(
+                                                    "px-2.5 py-1 rounded-md text-xs font-mono transition-colors",
+                                                    exportScale === s
+                                                        ? "bg-white text-black font-semibold"
+                                                        : "text-neutral-400 hover:text-white"
+                                                )}
+                                            >
+                                                {s}x
+                                            </button>
+                                        ))}
+                                    </div>
+
                                     <button
                                         type="button"
                                         onClick={copyAscii}
                                         className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition"
                                     >
                                         <Copy className="w-3.5 h-3.5" />
-                                        Copy ASCII
+                                        Copy
                                     </button>
 
                                     <button
@@ -433,7 +839,16 @@ export default function AsciiTool() {
                                         className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition"
                                     >
                                         <Download className="w-3.5 h-3.5" />
-                                        Download .txt
+                                        .txt
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={downloadHtml}
+                                        className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition"
+                                    >
+                                        <Code2 className="w-3.5 h-3.5" />
+                                        .html
                                     </button>
 
                                     <button
@@ -466,16 +881,48 @@ export default function AsciiTool() {
                                 )}
 
                                 {viewMode !== "original" && (
-                                    <div className="rounded-xl border border-white/10 bg-[#050505] p-4 sm:p-6 max-h-[600px] overflow-auto">
-                                        <pre
-                                            className="font-mono whitespace-pre text-neutral-100 leading-none tracking-tight select-all"
-                                            style={{
-                                                fontSize: `${fontSize}px`,
-                                                lineHeight: `${fontSize}px`,
-                                            }}
-                                        >
-                                            {ascii}
-                                        </pre>
+                                    <div
+                                        className={cn(
+                                            "rounded-xl border border-white/10 p-4 sm:p-6 max-h-[600px] overflow-auto",
+                                            isLightTheme
+                                                ? "bg-white text-neutral-900"
+                                                : "bg-[#050505] text-neutral-100"
+                                        )}
+                                    >
+                                        {useCanvasColorPreview ? (
+                                            <canvas
+                                                ref={colorCanvasRef}
+                                                className="block"
+                                            />
+                                        ) : (
+                                            <pre
+                                                className="select-all"
+                                                style={{
+                                                    fontFamily: ASCII_FONT_STACK,
+                                                    fontSize: `${metrics.fontSize}px`,
+                                                    lineHeight: `${metrics.lineHeight}px`,
+                                                    letterSpacing: 0,
+                                                    fontVariantLigatures: "none",
+                                                    fontKerning: "none",
+                                                    whiteSpace: "pre",
+                                                }}
+                                            >
+                                                {coloredRuns
+                                                    ? coloredRuns.map((runs, rowIdx) => (
+                                                          <span key={rowIdx} className="block">
+                                                              {runs.map((run, colIdx) => (
+                                                                  <span
+                                                                      key={colIdx}
+                                                                      style={{ color: run.color }}
+                                                                  >
+                                                                      {run.text}
+                                                                  </span>
+                                                              ))}
+                                                          </span>
+                                                      ))
+                                                    : result.ascii}
+                                            </pre>
+                                        )}
                                     </div>
                                 )}
                             </div>
