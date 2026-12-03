@@ -10,7 +10,7 @@ import stripMetadataRoutes from "./routes/stripMetadata.routes";
 import bulkRoutes from "./routes/bulk.routes"
 import blurRoutes from "./routes/blur.routes";
 import asciiRoutes from "./routes/ascii.routes";
-import imageRoutes from "./routes/imageRoutes";
+import filterRoutes from "./routes/filter.routes";
 import qrRoutes from "./routes/qr.routes";
 import paletteRoutes from "./routes/palette.routes";
 
@@ -31,7 +31,7 @@ app.use("/api/strip-metadata", stripMetadataRoutes);
 app.use("/api/bulk", bulkRoutes);
 app.use("/api/blur", blurRoutes);
 app.use("/api/ascii", asciiRoutes);
-app.use("/api/images", imageRoutes);
+app.use("/api/filter", filterRoutes);
 app.use("/api/qr", qrRoutes);
 app.use("/api/palette", paletteRoutes);
 
