@@ -2,9 +2,113 @@
 
 import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DEFAULT_MOCKUP_OPTIONS } from "./mockup/presets";
+import { computeLayout } from "./mockup/layout";
+import { renderMockup } from "./mockup/render";
+import { MockupOptions } from "./mockup/types";
+
+function createSampleScreenshot(): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    c.width = 1280;
+    c.height = 800;
+    const ctx = c.getContext("2d");
+    if (!ctx) return c;
+
+    const grad = ctx.createLinearGradient(0, 0, 1280, 800);
+    grad.addColorStop(0, "#18181b");
+    grad.addColorStop(1, "#09090b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1280, 800);
+
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    ctx.fillRect(64, 64, 1152, 672);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 44px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Drop or paste a screenshot", 112, 180);
+
+    ctx.fillStyle = "#a1a1aa";
+    ctx.font = "400 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("PNG, JPEG, WebP, AVIF, or GIF — 100% client-side", 112, 232);
+
+    return c;
+}
 
 export default function MockupTool() {
     const router = useRouter();
+    const [options] = useState<MockupOptions>(DEFAULT_MOCKUP_OPTIONS);
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const imageRef = useRef<HTMLImageElement | HTMLCanvasElement | null>(null);
+    const rafRef = useRef<number | null>(null);
+
+    const drawPreview = useCallback(() => {
+        const canvas = canvasRef.current;
+        const container = containerRef.current;
+        if (!canvas || !container) return;
+
+        if (!imageRef.current) {
+            imageRef.current = createSampleScreenshot();
+        }
+        const img = imageRef.current;
+        const imgW = "naturalWidth" in img ? img.naturalWidth : img.width;
+        const imgH = "naturalHeight" in img ? img.naturalHeight : img.height;
+
+        const baseLayout = computeLayout(imgW, imgH, options, 1);
+        const maxW = Math.max(240, container.clientWidth - 32);
+        const maxH = 540;
+        const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+        const cssScale = Math.min(
+            maxW / baseLayout.canvasW,
+            maxH / baseLayout.canvasH,
+            1
+        );
+        const previewScale = cssScale * dpr;
+
+        const previewLayout = computeLayout(imgW, imgH, options, previewScale);
+        canvas.width = previewLayout.canvasW;
+        canvas.height = previewLayout.canvasH;
+        canvas.style.width = `${Math.round(previewLayout.canvasW / dpr)}px`;
+        canvas.style.height = `${Math.round(previewLayout.canvasH / dpr)}px`;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        renderMockup(ctx, img, options, previewScale, { isPreview: true });
+    }, [options]);
+
+    const scheduleDraw = useCallback(() => {
+        if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+        }
+        rafRef.current = requestAnimationFrame(() => {
+            rafRef.current = null;
+            drawPreview();
+        });
+    }, [drawPreview]);
+
+    useEffect(() => {
+        let cancelled = false;
+        const ready =
+            typeof document !== "undefined" && document.fonts
+                ? document.fonts.ready
+                : Promise.resolve();
+        ready.then(() => {
+            if (!cancelled) {
+                scheduleDraw();
+            }
+        });
+        const onResize = () => scheduleDraw();
+        window.addEventListener("resize", onResize);
+        return () => {
+            cancelled = true;
+            window.removeEventListener("resize", onResize);
+            if (rafRef.current !== null) {
+                cancelAnimationFrame(rafRef.current);
+            }
+        };
+    }, [scheduleDraw]);
 
     return (
         <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
@@ -29,10 +133,15 @@ export default function MockupTool() {
                     </div>
                 </header>
 
-                <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 shadow-2xl">
-                    <p className="text-sm text-neutral-400">
-                        Mockup Framer workspace initializing...
-                    </p>
+                <div
+                    ref={containerRef}
+                    className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 shadow-2xl flex items-center justify-center min-h-[400px]"
+                >
+                    <canvas
+                        ref={canvasRef}
+                        aria-label="Mockup preview canvas"
+                        className="rounded-lg max-w-full"
+                    />
                 </div>
             </div>
         </main>
