@@ -1,5 +1,6 @@
 import {
     Crop,
+    Frame,
     Image as ImageIcon,
     ImageOff,
     Layers,
@@ -84,6 +85,12 @@ export default function ToolsPage() {
             color: "rgba(163,163,163,1)",
             label: "Palette Generator",
             href: "/tools/palette"
+        },
+        {
+            icon: <Frame className="w-6 h-6" />,
+            color: "rgba(163,163,163,1)",
+            label: "Mockup Framer",
+            href: "/tools/mockup"
         }
     ];
 
