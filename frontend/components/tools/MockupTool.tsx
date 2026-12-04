@@ -2,9 +2,10 @@
 
 import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { DEFAULT_MOCKUP_OPTIONS } from "./mockup/presets";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ControlsPanel from "./mockup/ControlsPanel";
 import { computeLayout } from "./mockup/layout";
+import { DEFAULT_MOCKUP_OPTIONS } from "./mockup/presets";
 import { renderMockup } from "./mockup/render";
 import { MockupOptions } from "./mockup/types";
 
@@ -37,11 +38,26 @@ function createSampleScreenshot(): HTMLCanvasElement {
 
 export default function MockupTool() {
     const router = useRouter();
-    const [options] = useState<MockupOptions>(DEFAULT_MOCKUP_OPTIONS);
+    const [options, setOptions] = useState<MockupOptions>(DEFAULT_MOCKUP_OPTIONS);
+    const [imageSize, setImageSize] = useState<{ w: number; h: number }>({
+        w: 1280,
+        h: 800,
+    });
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const imageRef = useRef<HTMLImageElement | HTMLCanvasElement | null>(null);
     const rafRef = useRef<number | null>(null);
+
+    const estimatedOutput = useMemo(
+        () =>
+            computeLayout(
+                imageSize.w,
+                imageSize.h,
+                options,
+                options.exportScale
+            ),
+        [imageSize.w, imageSize.h, options]
+    );
 
     const drawPreview = useCallback(() => {
         const canvas = canvasRef.current;
@@ -56,9 +72,10 @@ export default function MockupTool() {
         const imgH = "naturalHeight" in img ? img.naturalHeight : img.height;
 
         const baseLayout = computeLayout(imgW, imgH, options, 1);
-        const maxW = Math.max(240, container.clientWidth - 32);
-        const maxH = 540;
-        const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+        const maxW = Math.max(240, container.clientWidth - 48);
+        const maxH = 560;
+        const dpr =
+            typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
         const cssScale = Math.min(
             maxW / baseLayout.canvasW,
             maxH / baseLayout.canvasH,
@@ -110,10 +127,15 @@ export default function MockupTool() {
         };
     }, [scheduleDraw]);
 
+    const handleReset = useCallback(() => {
+        setOptions(DEFAULT_MOCKUP_OPTIONS);
+        setImageSize((prev) => ({ ...prev }));
+    }, []);
+
     return (
         <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
             <div className="mx-auto w-full max-w-6xl">
-                <header className="mb-12 flex items-start gap-4">
+                <header className="mb-10 flex items-start gap-4">
                     <button
                         type="button"
                         onClick={() => router.back()}
@@ -133,15 +155,39 @@ export default function MockupTool() {
                     </div>
                 </header>
 
-                <div
-                    ref={containerRef}
-                    className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 shadow-2xl flex items-center justify-center min-h-[400px]"
-                >
-                    <canvas
-                        ref={canvasRef}
-                        aria-label="Mockup preview canvas"
-                        className="rounded-lg max-w-full"
+                <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
+                    <ControlsPanel
+                        options={options}
+                        onChange={setOptions}
+                        onReset={handleReset}
                     />
+
+                    <div className="flex flex-col gap-4 lg:sticky lg:top-8">
+                        <div
+                            ref={containerRef}
+                            className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 shadow-2xl flex flex-col items-center justify-center min-h-[420px]"
+                        >
+                            <canvas
+                                ref={canvasRef}
+                                aria-label="Mockup preview canvas"
+                                className="rounded-lg max-w-full"
+                            />
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-neutral-400">
+                                <span>
+                                    Output:{" "}
+                                    <strong className="text-neutral-200 font-medium">
+                                        {estimatedOutput.canvasW} ×{" "}
+                                        {estimatedOutput.canvasH} px
+                                    </strong>
+                                </span>
+                                {estimatedOutput.clamped && (
+                                    <span className="text-amber-400">
+                                        (Auto-clamped to browser canvas limits)
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
