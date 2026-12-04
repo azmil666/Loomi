@@ -119,6 +119,16 @@ export function renderMockup(
     drawImageStepped(ctx, image, imageRect);
     ctx.restore();
 
+    if (frameRenderer.drawOverlay) {
+        frameRenderer.drawOverlay(
+            ctx,
+            frameRect,
+            screenRect,
+            options,
+            effectiveScale
+        );
+    }
+
     ctx.restore();
 
     // 6. Optional deterministic grain

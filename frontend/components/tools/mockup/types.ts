@@ -95,4 +95,11 @@ export interface FrameRenderer {
         opts: MockupOptions,
         scale: number
     ) => void;
+    drawOverlay?: (
+        ctx: CanvasRenderingContext2D,
+        frameRect: Rect,
+        screenRect: Rect,
+        opts: MockupOptions,
+        scale: number
+    ) => void;
 }
