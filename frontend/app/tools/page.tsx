@@ -1,6 +1,7 @@
 import {
     Crop,
     Frame,
+    Grid3x3,
     Image as ImageIcon,
     ImageOff,
     Layers,
@@ -91,6 +92,12 @@ export default function ToolsPage() {
             color: "rgba(163,163,163,1)",
             label: "Mockup Framer",
             href: "/tools/mockup"
+        },
+        {
+            icon: <Grid3x3 className="w-6 h-6" />,
+            color: "rgba(163,163,163,1)",
+            label: "Image Splitter",
+            href: "/tools/splitter"
         }
     ];
 
