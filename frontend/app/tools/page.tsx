@@ -9,6 +9,7 @@ import {
     Minimize2, Palette, QrCode,
     ShieldOff,
     SlidersHorizontal,
+    Stamp,
     Type,
     Wand2
 } from "lucide-react";
@@ -98,6 +99,12 @@ export default function ToolsPage() {
             color: "rgba(163,163,163,1)",
             label: "Image Splitter",
             href: "/tools/splitter"
+        },
+        {
+            icon: <Stamp className="w-6 h-6" />,
+            color: "rgba(163,163,163,1)",
+            label: "Watermark Studio",
+            href: "/tools/watermark"
         }
     ];
 

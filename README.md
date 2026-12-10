@@ -94,6 +94,11 @@ Currently in active development.
 - Optional reverse numbering for Instagram grids and `png` / `jpeg` / `webp` output
 - API: `POST /api/split` (`multipart/form-data`, file field `image`, form fields `rows`, `cols`, `format`, `reverse`; returns `loomi-split.zip`; limits: `1–10` rows/cols, `5 MB` max upload)
 
+### 🪪 Watermark & Stamp Studio
+- Apply text or logo watermarks with live preview, opacity, rotation (`-180°` to `180°`), and `single` (9-point position + margin) or `tile` (with optional staggered rows) layouts
+- Output in original format or `png` / `jpeg` / `webp` with quality control
+- API: `POST /api/watermark` (`multipart/form-data`, file fields `image` + optional `logo`; option fields `mode`, `text`, `fontSize`, `color`, `bold`, `scale`, `opacity`, `rotation`, `layout`, `position`, `margin`, `gap`, `staggered`, `format`, `quality`; returns the watermarked image; limits: `5 MB` per file, `PNG`/`JPEG`/`WebP` logos only, text up to `100` chars)
+
 ---
 
 ## 🛠 Tech Stack
@@ -335,6 +340,7 @@ The goal is to continuously expand the platform with new utilities for developer
 * [x] Image → QR Generator
 * [x] Palette Extractor
 * [x] Image Splitter
+* [x] Watermark & Stamp Studio
 
 ### 🔜 Upcoming Tools
 
