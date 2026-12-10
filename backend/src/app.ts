@@ -13,6 +13,7 @@ import asciiRoutes from "./routes/ascii.routes";
 import filterRoutes from "./routes/filter.routes";
 import qrRoutes from "./routes/qr.routes";
 import paletteRoutes from "./routes/palette.routes";
+import splitRoutes from "./routes/split.routes";
 
 const app = express();
 
@@ -34,5 +35,6 @@ app.use("/api/ascii", asciiRoutes);
 app.use("/api/filter", filterRoutes);
 app.use("/api/qr", qrRoutes);
 app.use("/api/palette", paletteRoutes);
+app.use("/api/split", splitRoutes);
 
 export default app;

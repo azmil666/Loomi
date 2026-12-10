@@ -88,6 +88,12 @@ Currently in active development.
 - QR links allow instant access to the uploaded image
 - Download generated QR codes directly
 
+### 🧩 Image Splitter
+- Slice images into pixel-exact grids with live grid overlay preview
+- Presets (`3×1`, `3×2`, `3×3`, `2×2`) and custom grids (`1–10` rows/columns, `rows × cols ≥ 2`)
+- Optional reverse numbering for Instagram grids and `png` / `jpeg` / `webp` output
+- API: `POST /api/split` (`multipart/form-data`, file field `image`, form fields `rows`, `cols`, `format`, `reverse`; returns `loomi-split.zip`; limits: `1–10` rows/cols, `5 MB` max upload)
+
 ---
 
 ## 🛠 Tech Stack
@@ -328,6 +334,7 @@ The goal is to continuously expand the platform with new utilities for developer
 * [x] Image Filter Tool
 * [x] Image → QR Generator
 * [x] Palette Extractor
+* [x] Image Splitter
 
 ### 🔜 Upcoming Tools
 
