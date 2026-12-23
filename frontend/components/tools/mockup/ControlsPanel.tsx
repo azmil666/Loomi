@@ -86,17 +86,17 @@ export default function ControlsPanel({
     };
 
     return (
-        <aside className="flex flex-col gap-6 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
+        <aside className="flex flex-col gap-6 rounded-2xl border border-slate-900/[0.08] bg-white p-5 shadow-sm">
             {/* Style Presets */}
             <section>
                 <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B]">
                         Style Presets
                     </span>
                     <button
                         type="button"
                         onClick={onReset}
-                        className="text-[11px] text-neutral-400 hover:text-white transition-colors"
+                        className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-colors"
                     >
                         Reset
                     </button>
@@ -109,7 +109,7 @@ export default function ControlsPanel({
                             onClick={() =>
                                 onChange({ ...options, ...preset.options })
                             }
-                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-neutral-900 border border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white transition"
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-[#475569] hover:bg-slate-100 hover:text-[#0F172A] transition"
                         >
                             {preset.label}
                         </button>
@@ -119,7 +119,7 @@ export default function ControlsPanel({
 
             {/* Canvas Size */}
             <section>
-                <span className="block text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2.5">
+                <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2.5">
                     Canvas Size
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -133,10 +133,10 @@ export default function ControlsPanel({
                                     update("canvasPreset", preset.value)
                                 }
                                 aria-pressed={active}
-                                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                                     active
-                                        ? "bg-white text-neutral-950 border-white"
-                                        : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800"
+                                        ? "bg-[#111111] text-white border-[#111111]"
+                                        : "bg-white text-[#475569] border-slate-200 hover:bg-slate-50 hover:text-[#0F172A]"
                                 }`}
                             >
                                 {preset.label}
@@ -148,7 +148,7 @@ export default function ControlsPanel({
 
             {/* Frame */}
             <section className="flex flex-col gap-3">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B]">
                     Frame
                 </span>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -160,10 +160,10 @@ export default function ControlsPanel({
                                 type="button"
                                 onClick={() => update("frame", f.value)}
                                 aria-pressed={active}
-                                className={`px-2 py-1.5 rounded-lg text-xs font-medium border transition ${
+                                className={`px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${
                                     active
-                                        ? "bg-white text-neutral-950 border-white"
-                                        : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800"
+                                        ? "bg-[#111111] text-white border-[#111111]"
+                                        : "bg-white text-[#475569] border-slate-200 hover:bg-slate-50 hover:text-[#0F172A]"
                                 }`}
                             >
                                 {f.label}
@@ -174,7 +174,7 @@ export default function ControlsPanel({
 
                 {options.frame !== "none" && (
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-neutral-400">Theme</span>
+                        <span className="text-xs text-[#475569]">Theme</span>
                         <div className="flex gap-1.5 ml-auto">
                             {(["dark", "light"] as FrameTheme[]).map((t) => (
                                 <button
@@ -182,10 +182,10 @@ export default function ControlsPanel({
                                     type="button"
                                     onClick={() => update("theme", t)}
                                     aria-pressed={options.theme === t}
-                                    className={`px-3 py-1 rounded-md text-xs font-medium border capitalize transition ${
+                                    className={`px-3 py-1 rounded-md text-xs font-semibold border capitalize transition ${
                                         options.theme === t
-                                            ? "bg-neutral-200 text-neutral-950 border-neutral-200"
-                                            : "bg-neutral-900 text-neutral-400 border-neutral-800 hover:text-white"
+                                            ? "bg-[#111111] text-white border-[#111111]"
+                                            : "bg-white text-[#475569] border-slate-200 hover:text-[#0F172A]"
                                     }`}
                                 >
                                     {t}
@@ -200,18 +200,18 @@ export default function ControlsPanel({
                         <div className="flex items-center justify-between">
                             <label
                                 htmlFor="mockup-url-input"
-                                className="text-xs text-neutral-400"
+                                className="text-xs text-[#475569]"
                             >
                                 Address Bar URL
                             </label>
-                            <label className="flex items-center gap-1.5 text-xs text-neutral-400 cursor-pointer">
+                            <label className="flex items-center gap-1.5 text-xs text-[#475569] cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={options.hideUrlBar}
                                     onChange={(e) =>
                                         update("hideUrlBar", e.target.checked)
                                     }
-                                    className="accent-white rounded"
+                                    className="accent-[#111111] rounded"
                                 />
                                 Hide bar
                             </label>
@@ -225,7 +225,7 @@ export default function ControlsPanel({
                                     update("urlText", e.target.value)
                                 }
                                 placeholder="loomi.app"
-                                className="bg-neutral-950 border border-neutral-800 text-xs rounded-lg px-3 py-2 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                                className="bg-slate-50 border border-slate-200 text-xs rounded-lg px-3 py-2 text-[#0F172A] focus:border-slate-400 outline-none"
                             />
                         )}
                     </div>
@@ -235,7 +235,7 @@ export default function ControlsPanel({
                     <div className="flex flex-col gap-1.5">
                         <label
                             htmlFor="mockup-title-input"
-                            className="text-xs text-neutral-400"
+                            className="text-xs text-[#475569]"
                         >
                             Window Title
                         </label>
@@ -247,7 +247,7 @@ export default function ControlsPanel({
                                 update("titleText", e.target.value)
                             }
                             placeholder="Window title"
-                            className="bg-neutral-950 border border-neutral-800 text-xs rounded-lg px-3 py-2 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                            className="bg-slate-50 border border-slate-200 text-xs rounded-lg px-3 py-2 text-[#0F172A] focus:border-slate-400 outline-none"
                         />
                     </div>
                 )}
@@ -255,7 +255,7 @@ export default function ControlsPanel({
 
             {/* Background */}
             <section className="flex flex-col gap-3">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B]">
                     Background
                 </span>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -274,10 +274,10 @@ export default function ControlsPanel({
                                 type="button"
                                 onClick={() => setBgType(tab.id)}
                                 aria-pressed={active}
-                                className={`px-2 py-1.5 rounded-lg text-xs font-medium border transition ${
+                                className={`px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${
                                     active
-                                        ? "bg-white text-neutral-950 border-white"
-                                        : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800"
+                                        ? "bg-[#111111] text-white border-[#111111]"
+                                        : "bg-white text-[#475569] border-slate-200 hover:bg-slate-50 hover:text-[#0F172A]"
                                 }`}
                             >
                                 {tab.label}
@@ -309,8 +309,8 @@ export default function ControlsPanel({
                                     }}
                                     className={`h-8 rounded-lg border transition ${
                                         selected
-                                            ? "border-white ring-2 ring-white/40"
-                                            : "border-neutral-700 hover:border-neutral-500"
+                                            ? "border-[#111111] ring-2 ring-lime-400"
+                                            : "border-slate-200 hover:border-slate-400"
                                     }`}
                                 />
                             );
@@ -321,7 +321,7 @@ export default function ControlsPanel({
                 {options.background.type === "gradient" && (
                     <div className="flex flex-col gap-2.5">
                         <div className="grid grid-cols-2 gap-2">
-                            <label className="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-xs text-neutral-300">
+                            <label className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A]">
                                 From
                                 <input
                                     type="color"
@@ -340,7 +340,7 @@ export default function ControlsPanel({
                                     className="w-6 h-6 bg-transparent border-0 cursor-pointer"
                                 />
                             </label>
-                            <label className="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-xs text-neutral-300">
+                            <label className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A]">
                                 To
                                 <input
                                     type="color"
@@ -363,7 +363,7 @@ export default function ControlsPanel({
                         <div className="flex flex-col">
                             <label
                                 htmlFor="mockup-bg-angle"
-                                className="text-xs text-neutral-400 mb-1"
+                                className="text-xs text-[#475569] mb-1"
                             >
                                 Angle: {options.background.angle}°
                             </label>
@@ -384,14 +384,14 @@ export default function ControlsPanel({
                                         });
                                     }
                                 }}
-                                className="w-full accent-white cursor-pointer"
+                                className="w-full accent-[#111111] cursor-pointer"
                             />
                         </div>
                     </div>
                 )}
 
                 {options.background.type === "solid" && (
-                    <label className="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-300">
+                    <label className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0F172A]">
                         Solid Colour
                         <input
                             type="color"
@@ -410,7 +410,7 @@ export default function ControlsPanel({
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-grain"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Grain: {options.grain}%
                     </label>
@@ -424,21 +424,21 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             update("grain", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
             </section>
 
             {/* Layout & Style */}
             <section className="flex flex-col gap-3">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
-                    Layout & Style
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B]">
+                    Layout &amp; Style
                 </span>
 
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-padding"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Padding: {options.padding}px
                     </label>
@@ -452,14 +452,14 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             update("padding", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
 
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-scale"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Scale: {Math.round(options.scale * 100)}%
                     </label>
@@ -473,14 +473,14 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             update("scale", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
 
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-radius"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Corner Radius: {options.radius}px
                     </label>
@@ -494,13 +494,13 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             update("radius", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-col gap-1 flex-1">
-                        <span className="text-xs text-neutral-400">
+                        <span className="text-xs text-[#475569]">
                             Image Fit
                         </span>
                         <div className="grid grid-cols-2 gap-1.5">
@@ -510,10 +510,10 @@ export default function ControlsPanel({
                                     type="button"
                                     onClick={() => update("fit", m)}
                                     aria-pressed={options.fit === m}
-                                    className={`px-2 py-1.5 rounded-lg text-xs font-medium border capitalize transition ${
+                                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold border capitalize transition ${
                                         options.fit === m
-                                            ? "bg-white text-neutral-950 border-white"
-                                            : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800"
+                                            ? "bg-[#111111] text-white border-[#111111]"
+                                            : "bg-white text-[#475569] border-slate-200 hover:bg-slate-50"
                                     }`}
                                 >
                                     {m}
@@ -523,9 +523,9 @@ export default function ControlsPanel({
                     </div>
 
                     <div className="flex flex-col gap-1">
-                        <span className="text-xs text-neutral-400">Align</span>
+                        <span className="text-xs text-[#475569]">Align</span>
                         <div
-                            className="grid grid-cols-3 gap-1 bg-neutral-950 p-1 rounded-lg border border-neutral-800"
+                            className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200"
                             role="group"
                             aria-label="Frame alignment"
                         >
@@ -542,8 +542,8 @@ export default function ControlsPanel({
                                         }
                                         className={`w-4 h-4 rounded-sm transition ${
                                             active
-                                                ? "bg-white"
-                                                : "bg-neutral-800 hover:bg-neutral-600"
+                                                ? "bg-[#111111]"
+                                                : "bg-slate-300 hover:bg-slate-400"
                                         }`}
                                     />
                                 );
@@ -556,7 +556,7 @@ export default function ControlsPanel({
             {/* Shadow */}
             <section className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B]">
                         Shadow
                     </span>
                     <input
@@ -571,7 +571,7 @@ export default function ControlsPanel({
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-shadow-blur"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Blur: {options.shadow.blur}px
                     </label>
@@ -585,14 +585,14 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             updateShadow("blur", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
 
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-shadow-y"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Offset Y: {options.shadow.offsetY}px
                     </label>
@@ -606,14 +606,14 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             updateShadow("offsetY", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
 
                 <div className="flex flex-col">
                     <label
                         htmlFor="mockup-shadow-opacity"
-                        className="text-xs text-neutral-400 mb-1"
+                        className="text-xs text-[#475569] mb-1"
                     >
                         Opacity: {Math.round(options.shadow.opacity * 100)}%
                     </label>
@@ -627,7 +627,7 @@ export default function ControlsPanel({
                         onChange={(e) =>
                             updateShadow("opacity", Number(e.target.value))
                         }
-                        className="w-full accent-white cursor-pointer"
+                        className="w-full accent-[#111111] cursor-pointer"
                     />
                 </div>
             </section>

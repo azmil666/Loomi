@@ -1,56 +1,66 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Toaster } from 'sonner';
+import { Toaster } from "sonner";
 
-const geist = Geist({ subsets: ["latin"] });
+const plusJakarta = Plus_Jakarta_Sans({
+    subsets: ["latin"],
+    variable: "--font-jakarta",
+    weight: ["400", "500", "600", "700", "800"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+    subsets: ["latin"],
+    variable: "--font-jetbrains-mono",
+    weight: ["400", "500", "600"],
+});
 
 export const metadata: Metadata = {
     title: "Loomi | High-Performance Image Tools",
     description:
-        "Convert, compress and optimize images instantly with Loomi.",
+        "Convert, compress, split, watermark, and optimize images instantly with Loomi.",
     icons: {
         icon: "/loomi-icon.webp",
     },
 };
 
 export default function RootLayout({
-                                       children,
-                                   }: {
+    children,
+}: {
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en" className="dark">
-        <body
-            className={`${geist.className} bg-neutral-950 text-neutral-50 min-h-screen flex flex-col`}
+        <html
+            lang="en"
+            className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
         >
+            <body
+                className={`${plusJakarta.className} bg-[#F8FAFC] text-[#0F172A] antialiased min-h-screen flex flex-col selection:bg-lime-300/60 selection:text-slate-900`}
+            >
+                <MotionConfig reducedMotion="user">
+                    <Navbar />
 
-        <Navbar />
+                    <Toaster
+                        theme="light"
+                        position="bottom-right"
+                        richColors
+                        toastOptions={{
+                            style: {
+                                background: "#FFFFFF",
+                                border: "1px solid rgba(15, 23, 42, 0.08)",
+                                color: "#0F172A",
+                            },
+                        }}
+                    />
 
-        <Toaster
-            theme="dark"
-            position="bottom-right"
-            richColors
-            toastOptions={{
-                style: {
-                    background: '#000000',
-                    border: '1px solid #262626',
-                },
-                classNames: {
-                    success: "text-green-400 border-green-800",
-                    error: "text-red-400 border-red-800",
-                    description: "opacity-80",
-                },
-            }}
-        />
-        <main className="flex-1 max-w-6xl mx-auto px-6 py-12 w-full">
+                    <main className="flex-1 w-full">{children}</main>
 
-            {children}
-        </main>
-        <Footer />
-        </body>
+                    <Footer />
+                </MotionConfig>
+            </body>
         </html>
     );
 }

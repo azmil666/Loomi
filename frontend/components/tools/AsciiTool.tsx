@@ -7,14 +7,14 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { MorphingSquare } from "@/components/ui/morphing-square";
 import {
+    ArrowLeft,
     Code2,
     Copy,
     Download,
     Image as ImageIcon,
     RefreshCw,
 } from "lucide-react";
-import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
     ASCII_FONT_STACK,
     ASCII_PRESETS,
@@ -113,7 +113,6 @@ export default function AsciiTool() {
     const abortRef = useRef<AbortController | null>(null);
     const requestSeqRef = useRef(0);
     const colorCanvasRef = useRef<HTMLCanvasElement | null>(null);
-    const router = useRouter();
 
     useEffect(() => {
         setMetrics(measureCellMetrics(fontSize));
@@ -431,45 +430,47 @@ export default function AsciiTool() {
     const isLightTheme = params.theme === "light";
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
-            <div className="mx-auto w-full max-w-6xl">
-                <header className="mb-12 flex items-start gap-4">
-                    <button
-                        onClick={() => router.back()}
-                        className="group flex items-center justify-center w-10 h-10 transition-all duration-200"
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
+            <div>
+                <header className="mb-8">
+                    <Link
+                        href="/tools"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] transition-colors mb-4"
                     >
-                        <ArrowNarrowLeftIcon className="w-5 h-5 text-neutral-400 group-hover:text-white transition-colors duration-200" />
-                    </button>
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        Back to Tools
+                    </Link>
 
                     <div>
-                        <h1 className="text-4xl font-bold tracking-tighter text-white">
+                        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
                             Image → ASCII
                         </h1>
-                        <p className="mt-2 text-neutral-400">
+                        <p className="mt-2 text-base text-[#475569]">
                             High-precision ASCII generator with calibrated cell metrics, dithering, tone controls, and color export.
                         </p>
                     </div>
                 </header>
 
-                <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-2 shadow-2xl">
-                    <div className="w-full bg-neutral-950 rounded-xl border border-neutral-800 overflow-hidden">
+                <div className="rounded-[20px] border border-transparent bg-white p-2 shadow-[var(--shadow-surface)]">
+                    <div className="w-full rounded-xl border border-slate-200/70 overflow-hidden">
                         <FileUpload onChange={handleFileChange} />
                     </div>
 
                     {file && (
                         <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="flex flex-col gap-6 p-6 sm:p-8 border-t border-neutral-800 mt-2"
+                            initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                            className="flex flex-col gap-6 p-6 sm:p-8 border-t border-slate-100 mt-2"
                         >
                             {isAnimatedOrMultiPage && (
-                                <p className="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3.5 py-2">
+                                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2">
                                     Only the first frame/page of GIF or TIFF files is converted.
                                 </p>
                             )}
 
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mr-2">
+                                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mr-2">
                                     Presets
                                 </span>
                                 {ASCII_PRESETS.map((preset) => (
@@ -477,7 +478,7 @@ export default function AsciiTool() {
                                         key={preset.label}
                                         type="button"
                                         onClick={() => applyPreset(preset.params)}
-                                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-900 border border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white transition"
+                                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-[#475569] hover:bg-slate-100 hover:text-[#0F172A] transition"
                                     >
                                         {preset.label}
                                     </button>
@@ -486,7 +487,7 @@ export default function AsciiTool() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Width: {params.width} cols
                                     </label>
                                     <input
@@ -498,12 +499,12 @@ export default function AsciiTool() {
                                         onChange={(e) =>
                                             updateParam("width", Number(e.target.value))
                                         }
-                                        className="w-full accent-white cursor-pointer"
+                                        className="w-full accent-[#111111] cursor-pointer"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Character Set
                                     </label>
                                     <select
@@ -514,7 +515,7 @@ export default function AsciiTool() {
                                                 e.target.value as CharsetOption
                                             )
                                         }
-                                        className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none transition-all duration-200"
+                                        className="bg-slate-50 border border-slate-200 text-sm rounded-lg px-4 py-2.5 text-[#0F172A] focus:border-slate-400 outline-none transition-all duration-200"
                                     >
                                         {CHARSET_OPTIONS.map((option) => (
                                             <option key={option.value} value={option.value}>
@@ -525,7 +526,7 @@ export default function AsciiTool() {
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Dither Mode
                                     </label>
                                     <select
@@ -536,7 +537,7 @@ export default function AsciiTool() {
                                                 e.target.value as DitherMode
                                             )
                                         }
-                                        className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none transition-all duration-200"
+                                        className="bg-slate-50 border border-slate-200 text-sm rounded-lg px-4 py-2.5 text-[#0F172A] focus:border-slate-400 outline-none transition-all duration-200"
                                     >
                                         {DITHER_OPTIONS.map((option) => (
                                             <option key={option.value} value={option.value}>
@@ -547,7 +548,7 @@ export default function AsciiTool() {
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Contrast: {params.contrast.toFixed(2)}x
                                     </label>
                                     <input
@@ -559,12 +560,12 @@ export default function AsciiTool() {
                                         onChange={(e) =>
                                             updateParam("contrast", Number(e.target.value))
                                         }
-                                        className="w-full accent-white cursor-pointer"
+                                        className="w-full accent-[#111111] cursor-pointer"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Brightness: {params.brightness >= 0 ? "+" : ""}
                                         {Math.round(params.brightness * 100)}%
                                     </label>
@@ -577,12 +578,12 @@ export default function AsciiTool() {
                                         onChange={(e) =>
                                             updateParam("brightness", Number(e.target.value))
                                         }
-                                        className="w-full accent-white cursor-pointer"
+                                        className="w-full accent-[#111111] cursor-pointer"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Gamma: {params.gamma.toFixed(2)}
                                     </label>
                                     <input
@@ -594,12 +595,12 @@ export default function AsciiTool() {
                                         onChange={(e) =>
                                             updateParam("gamma", Number(e.target.value))
                                         }
-                                        className="w-full accent-white cursor-pointer"
+                                        className="w-full accent-[#111111] cursor-pointer"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Sharpen: {params.sharpen}
                                     </label>
                                     <input
@@ -611,12 +612,12 @@ export default function AsciiTool() {
                                         onChange={(e) =>
                                             updateParam("sharpen", Number(e.target.value))
                                         }
-                                        className="w-full accent-white cursor-pointer"
+                                        className="w-full accent-[#111111] cursor-pointer"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Edge Boost: {params.edge}%
                                     </label>
                                     <input
@@ -628,14 +629,14 @@ export default function AsciiTool() {
                                         onChange={(e) =>
                                             updateParam("edge", Number(e.target.value))
                                         }
-                                        className="w-full accent-white cursor-pointer"
+                                        className="w-full accent-[#111111] cursor-pointer"
                                     />
                                 </div>
                             </div>
 
                             {params.charset === "custom" && (
                                 <div className="flex flex-col">
-                                    <label className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2">
+                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2">
                                         Custom Ramp (2–64 chars, dark → light)
                                     </label>
                                     <input
@@ -646,13 +647,13 @@ export default function AsciiTool() {
                                             updateParam("customCharset", e.target.value)
                                         }
                                         placeholder=" .:-=+*#%@"
-                                        className="bg-neutral-900 border border-neutral-800 text-sm font-mono rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                                        className="bg-slate-50 border border-slate-200 text-sm font-mono rounded-lg px-4 py-2.5 text-[#0F172A] focus:border-slate-400 outline-none"
                                     />
                                 </div>
                             )}
 
                             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                                <div className="flex flex-wrap items-center gap-2.5">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <button
                                         type="button"
                                         aria-pressed={params.autoLevels}
@@ -660,10 +661,10 @@ export default function AsciiTool() {
                                             updateParam("autoLevels", !params.autoLevels)
                                         }
                                         className={cn(
-                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            "px-3.5 py-2 rounded-lg border text-xs font-semibold transition",
                                             params.autoLevels
-                                                ? "bg-white text-black border-white"
-                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                                ? "bg-[#111111] text-white border-[#111111]"
+                                                : "bg-white text-[#475569] border-slate-200 hover:border-slate-300"
                                         )}
                                     >
                                         Auto-Levels: {params.autoLevels ? "ON" : "OFF"}
@@ -674,10 +675,10 @@ export default function AsciiTool() {
                                         aria-pressed={params.color}
                                         onClick={() => updateParam("color", !params.color)}
                                         className={cn(
-                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            "px-3.5 py-2 rounded-lg border text-xs font-semibold transition",
                                             params.color
-                                                ? "bg-white text-black border-white"
-                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                                ? "bg-[#111111] text-white border-[#111111]"
+                                                : "bg-white text-[#475569] border-slate-200 hover:border-slate-300"
                                         )}
                                     >
                                         Color: {params.color ? "ON" : "OFF"}
@@ -693,10 +694,10 @@ export default function AsciiTool() {
                                             )
                                         }
                                         className={cn(
-                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            "px-3.5 py-2 rounded-lg border text-xs font-semibold transition",
                                             params.theme === "light"
-                                                ? "bg-white text-black border-white"
-                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                                ? "bg-[#111111] text-white border-[#111111]"
+                                                : "bg-white text-[#475569] border-slate-200 hover:border-slate-300"
                                         )}
                                     >
                                         Theme: {params.theme === "dark" ? "Dark" : "Light"}
@@ -707,10 +708,10 @@ export default function AsciiTool() {
                                         aria-pressed={params.invert}
                                         onClick={() => updateParam("invert", !params.invert)}
                                         className={cn(
-                                            "px-3.5 py-2 rounded-lg border text-xs font-medium transition",
+                                            "px-3.5 py-2 rounded-lg border text-xs font-semibold transition",
                                             params.invert
-                                                ? "bg-white text-black border-white"
-                                                : "bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                                                ? "bg-[#111111] text-white border-[#111111]"
+                                                : "bg-white text-[#475569] border-slate-200 hover:border-slate-300"
                                         )}
                                     >
                                         Invert: {params.invert ? "ON" : "OFF"}
@@ -722,9 +723,9 @@ export default function AsciiTool() {
                                     onClick={() => runConversion(file, params, true)}
                                     disabled={loading}
                                     className={cn(
-                                        "w-full sm:w-auto h-11 px-7 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2",
-                                        "bg-white text-black hover:bg-neutral-200 active:scale-95",
-                                        "disabled:bg-neutral-800 disabled:text-neutral-500 disabled:cursor-not-allowed"
+                                        "w-full sm:w-auto h-11 px-7 rounded-full font-semibold text-sm transition-[transform,background-color] duration-150 ease-[var(--ease-out)] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500",
+                                        "bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.97]",
+                                        "disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                                     )}
                                 >
                                     {loading ? (
@@ -747,21 +748,21 @@ export default function AsciiTool() {
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="border-t border-neutral-800 p-6 sm:p-8 space-y-4"
+                            className="border-t border-slate-100 p-6 sm:p-8 space-y-4"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-4">
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-neutral-900 border border-neutral-800 text-neutral-300">
+                                    <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-[#0F172A]">
                                         {result.width} × {result.height}
                                     </span>
 
                                     {pngEstimate && (
-                                        <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-neutral-900 border border-neutral-800 text-neutral-400">
+                                        <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-[#475569]">
                                             PNG ~{pngEstimate.width} × {pngEstimate.height} px
                                         </span>
                                     )}
 
-                                    <div className="inline-flex rounded-lg border border-neutral-800 bg-neutral-900 p-0.5">
+                                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
                                         {(["ascii", "split", "original"] as ViewMode[]).map(
                                             (mode) => (
                                                 <button
@@ -769,10 +770,10 @@ export default function AsciiTool() {
                                                     type="button"
                                                     onClick={() => setViewMode(mode)}
                                                     className={cn(
-                                                        "px-3 py-1 rounded-md text-xs font-medium capitalize transition-colors",
+                                                        "px-3 py-1 rounded-md text-xs font-semibold capitalize transition-colors",
                                                         viewMode === mode
-                                                            ? "bg-white text-black"
-                                                            : "text-neutral-400 hover:text-white"
+                                                            ? "bg-[#111111] text-white"
+                                                            : "text-[#475569] hover:text-[#0F172A]"
                                                     )}
                                                 >
                                                     {mode}
@@ -784,8 +785,8 @@ export default function AsciiTool() {
 
                                 <div className="flex flex-wrap items-center gap-2">
                                     {viewMode !== "original" && (
-                                        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800">
-                                            <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
+                                        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
+                                            <span className="text-[10px] uppercase tracking-wider font-semibold text-[#64748B]">
                                                 Zoom
                                             </span>
                                             <input
@@ -798,15 +799,15 @@ export default function AsciiTool() {
                                                 onChange={(e) =>
                                                     setFontSize(Number(e.target.value))
                                                 }
-                                                className="w-20 accent-white cursor-pointer"
+                                                className="w-20 accent-[#111111] cursor-pointer"
                                             />
-                                            <span className="text-xs font-mono text-neutral-300 w-8 text-right">
+                                            <span className="text-xs font-mono text-[#0F172A] w-8 text-right">
                                                 {fontSize}px
                                             </span>
                                         </div>
                                     )}
 
-                                    <div className="inline-flex rounded-lg border border-neutral-800 bg-neutral-900 p-0.5">
+                                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
                                         {([1, 2] as const).map((s) => (
                                             <button
                                                 key={s}
@@ -815,8 +816,8 @@ export default function AsciiTool() {
                                                 className={cn(
                                                     "px-2.5 py-1 rounded-md text-xs font-mono transition-colors",
                                                     exportScale === s
-                                                        ? "bg-white text-black font-semibold"
-                                                        : "text-neutral-400 hover:text-white"
+                                                        ? "bg-[#111111] text-white font-semibold"
+                                                        : "text-[#475569] hover:text-[#0F172A]"
                                                 )}
                                             >
                                                 {s}x
@@ -827,7 +828,7 @@ export default function AsciiTool() {
                                     <button
                                         type="button"
                                         onClick={copyAscii}
-                                        className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition"
+                                        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[#0F172A] transition"
                                     >
                                         <Copy className="w-3.5 h-3.5" />
                                         Copy
@@ -836,7 +837,7 @@ export default function AsciiTool() {
                                     <button
                                         type="button"
                                         onClick={downloadTxt}
-                                        className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition"
+                                        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[#0F172A] transition"
                                     >
                                         <Download className="w-3.5 h-3.5" />
                                         .txt
@@ -845,7 +846,7 @@ export default function AsciiTool() {
                                     <button
                                         type="button"
                                         onClick={downloadHtml}
-                                        className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition"
+                                        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[#0F172A] transition"
                                     >
                                         <Code2 className="w-3.5 h-3.5" />
                                         .html
@@ -854,7 +855,7 @@ export default function AsciiTool() {
                                     <button
                                         type="button"
                                         onClick={exportPng}
-                                        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-white text-black hover:bg-neutral-200 transition"
+                                        className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full bg-[#111111] text-white hover:bg-neutral-800 transition"
                                     >
                                         <ImageIcon className="w-3.5 h-3.5" />
                                         Download .png
@@ -871,7 +872,7 @@ export default function AsciiTool() {
                                 )}
                             >
                                 {viewMode !== "ascii" && preview && (
-                                    <div className="rounded-xl border border-white/10 bg-[#050505] p-4 flex items-center justify-center max-h-[600px] overflow-hidden">
+                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-center max-h-[600px] overflow-hidden">
                                         <img
                                             src={preview}
                                             alt="Original upload"
@@ -883,10 +884,10 @@ export default function AsciiTool() {
                                 {viewMode !== "original" && (
                                     <div
                                         className={cn(
-                                            "rounded-xl border border-white/10 p-4 sm:p-6 max-h-[600px] overflow-auto",
+                                            "rounded-xl border border-slate-200 p-4 sm:p-6 max-h-[600px] overflow-auto",
                                             isLightTheme
                                                 ? "bg-white text-neutral-900"
-                                                : "bg-[#050505] text-neutral-100"
+                                                : "bg-[#0F172A] text-neutral-100"
                                         )}
                                     >
                                         {useCanvasColorPreview ? (
@@ -930,6 +931,6 @@ export default function AsciiTool() {
                     )}
                 </div>
             </div>
-        </main>
+        </div>
     );
 }
