@@ -277,7 +277,7 @@ export default function MockupTool() {
                     </Link>
 
                     <div>
-                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
+                        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
                             Mockup Framer
                         </h1>
                         <p className="mt-2 text-base text-[#475569]">
@@ -302,7 +302,7 @@ export default function MockupTool() {
 
                         <div
                             ref={containerRef}
-                            className="rounded-2xl border border-slate-900/[0.08] bg-white p-6 shadow-sm flex flex-col items-center justify-center min-h-[420px]"
+                            className="rounded-2xl border border-transparent bg-white p-6 shadow-[var(--shadow-surface)] flex flex-col items-center justify-center min-h-[420px]"
                         >
                             <canvas
                                 ref={canvasRef}
@@ -326,7 +326,7 @@ export default function MockupTool() {
                         </div>
 
                         {/* Export Bar */}
-                        <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                        <div className="rounded-2xl border border-transparent bg-white p-4 shadow-[var(--shadow-surface)] flex flex-wrap items-center justify-between gap-4">
                             <div className="flex flex-wrap items-center gap-3">
                                 <div
                                     className="flex items-center rounded-lg bg-slate-100 border border-slate-200 p-0.5"

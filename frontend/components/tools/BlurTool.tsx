@@ -155,7 +155,7 @@ export default function BlurPage() {
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Back to Tools
                 </Link>
-                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
+                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
                     Blur Brush
                 </h1>
                 <p className="mt-2 text-base text-[#475569]">
@@ -163,15 +163,16 @@ export default function BlurPage() {
                 </p>
             </header>
 
-            <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-2 shadow-sm">
-                <div className="w-full rounded-xl border border-slate-900/[0.08] overflow-hidden">
+            <div className="rounded-[20px] border border-transparent bg-white p-2 shadow-[var(--shadow-surface)]">
+                <div className="w-full rounded-xl border border-slate-200/70 overflow-hidden">
                     <FileUpload onChange={handleFileChange} />
                 </div>
 
                 {preview && (
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                         className="p-6 sm:p-8 border-t border-slate-100 mt-2 space-y-6"
                     >
                         <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -242,7 +243,7 @@ export default function BlurPage() {
                                 <img
                                     src={result}
                                     alt="Blurred output"
-                                    className="rounded-xl border border-slate-200 max-w-full max-h-96 object-contain"
+                                    className="rounded-xl outline outline-1 -outline-offset-1 outline-black/10 max-w-full max-h-96 object-contain"
                                 />
 
                                 <button

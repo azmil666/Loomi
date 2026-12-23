@@ -117,13 +117,13 @@ export const FileUpload = ({
                   whileHover="animate"
                   transition={{
                     type: "spring",
-                    stiffness: 300,
-                    damping: 20,
+                    stiffness: 320,
+                    damping: 24,
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
                   }}
-                  className="relative z-40 mx-auto mt-4 flex w-full flex-col items-start justify-start overflow-hidden rounded-xl border border-slate-900/[0.08] bg-white p-4 md:h-24 shadow-sm"
+                  className="relative z-40 mx-auto mt-4 flex w-full flex-col items-start justify-start overflow-hidden rounded-xl border border-transparent bg-white p-4 md:h-24 shadow-[var(--shadow-surface)]"
                 >
                   <div className="flex w-full items-center justify-between gap-4">
                     <motion.p
@@ -140,7 +140,7 @@ export const FileUpload = ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         layout
-                        className="w-fit shrink-0 rounded-lg bg-slate-100 border border-slate-200/80 px-2.5 py-1 text-xs font-medium text-[#0F172A]"
+                        className="w-fit shrink-0 rounded-lg bg-slate-100 border border-slate-200/80 px-2.5 py-1 text-xs font-medium tabular-nums text-[#0F172A]"
                       >
                         {(file.size / (1024 * 1024)).toFixed(2)} MB
                       </motion.p>
@@ -196,8 +196,8 @@ export const FileUpload = ({
                 }}
                 layoutId="file-upload"
                 className={cn(
-                  "relative z-40 mx-auto mt-4 flex h-32 w-full max-w-[8rem] items-center justify-center rounded-xl border border-slate-900/[0.08] bg-white group-hover/file:border-lime-400 group-hover/file:shadow-lg transition-colors",
-                  "shadow-[0px_10px_30px_rgba(15,23,42,0.08)]"
+                  "relative z-40 mx-auto mt-4 flex h-32 w-full max-w-[8rem] items-center justify-center rounded-xl border border-transparent bg-white group-hover/file:ring-1 group-hover/file:ring-lime-400 transition-[box-shadow,transform] duration-150",
+                  "shadow-[0px_10px_30px_rgba(15,23,42,0.08),0px_0px_0px_1px_rgba(15,23,42,0.06)]"
                 )}
               >
                 {isDragActive ? (

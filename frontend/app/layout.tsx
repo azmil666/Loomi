@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Toaster } from "sonner";
 
-const geistSans = Geist({
+const plusJakarta = Plus_Jakarta_Sans({
     subsets: ["latin"],
-    variable: "--font-geist-sans",
+    variable: "--font-jakarta",
+    weight: ["400", "500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
+const jetbrainsMono = JetBrains_Mono({
     subsets: ["latin"],
-    variable: "--font-geist-mono",
+    variable: "--font-jetbrains-mono",
+    weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -30,28 +33,33 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+        <html
+            lang="en"
+            className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
+        >
             <body
-                className={`${geistSans.className} bg-[#F8FAFC] text-[#0F172A] antialiased min-h-screen flex flex-col selection:bg-lime-300/60 selection:text-slate-900`}
+                className={`${plusJakarta.className} bg-[#F8FAFC] text-[#0F172A] antialiased min-h-screen flex flex-col selection:bg-lime-300/60 selection:text-slate-900`}
             >
-                <Navbar />
+                <MotionConfig reducedMotion="user">
+                    <Navbar />
 
-                <Toaster
-                    theme="light"
-                    position="bottom-right"
-                    richColors
-                    toastOptions={{
-                        style: {
-                            background: "#FFFFFF",
-                            border: "1px solid rgba(15, 23, 42, 0.08)",
-                            color: "#0F172A",
-                        },
-                    }}
-                />
+                    <Toaster
+                        theme="light"
+                        position="bottom-right"
+                        richColors
+                        toastOptions={{
+                            style: {
+                                background: "#FFFFFF",
+                                border: "1px solid rgba(15, 23, 42, 0.08)",
+                                color: "#0F172A",
+                            },
+                        }}
+                    />
 
-                <main className="flex-1 w-full">{children}</main>
+                    <main className="flex-1 w-full">{children}</main>
 
-                <Footer />
+                    <Footer />
+                </MotionConfig>
             </body>
         </html>
     );

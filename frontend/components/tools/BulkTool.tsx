@@ -102,7 +102,7 @@ export default function BulkPage() {
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Back to Tools
                 </Link>
-                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
+                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
                     Bulk Processor
                 </h1>
                 <p className="mt-2 text-base text-[#475569]">
@@ -110,15 +110,16 @@ export default function BulkPage() {
                 </p>
             </header>
 
-            <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-2 shadow-sm">
-                <div className="w-full rounded-xl border border-slate-900/[0.08] overflow-hidden">
+            <div className="rounded-[20px] border border-transparent bg-white p-2 shadow-[var(--shadow-surface)]">
+                <div className="w-full rounded-xl border border-slate-200/70 overflow-hidden">
                     <FileUpload onChange={handleFileChange} multiple />
                 </div>
 
                 {files.length > 0 && (
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                         className="flex flex-col gap-6 p-6 sm:p-8 border-t border-slate-100 mt-2"
                     >
                         <div className="flex flex-col">
@@ -206,8 +207,8 @@ export default function BulkPage() {
                                 onClick={handleProcess}
                                 disabled={loading}
                                 className={cn(
-                                    "w-full sm:w-auto h-11 px-8 rounded-full font-semibold text-sm transition-all duration-200",
-                                    "bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.98]",
+                                    "w-full sm:w-auto h-11 px-8 rounded-full font-semibold text-sm transition-[transform,background-color] duration-150 ease-[var(--ease-out)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500",
+                                    "bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.97]",
                                     "disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                                 )}
                             >

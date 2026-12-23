@@ -91,7 +91,7 @@ export default function PaletteTool() {
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Back to Tools
                 </Link>
-                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
+                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
                     Color Palette Generator
                 </h1>
                 <p className="mt-2 text-base text-[#475569]">
@@ -99,21 +99,22 @@ export default function PaletteTool() {
                 </p>
             </header>
 
-            <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-2 shadow-sm">
-                <div className="w-full rounded-xl border border-slate-900/[0.08] overflow-hidden">
+            <div className="rounded-[20px] border border-transparent bg-white p-2 shadow-[var(--shadow-surface)]">
+                <div className="w-full rounded-xl border border-slate-200/70 overflow-hidden">
                     <FileUpload onChange={handleFileChange} />
                 </div>
 
                 {file && (
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                         className="flex flex-col items-center gap-6 p-6 sm:p-8 border-t border-slate-100 mt-2"
                     >
                         <button
                             type="button"
                             onClick={handleGenerate}
-                            className="h-11 px-8 rounded-full font-semibold text-sm transition-all duration-200 flex items-center justify-center bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.98]"
+                            className="h-11 px-8 rounded-full font-semibold text-sm transition-[transform,background-color] duration-150 ease-[var(--ease-out)] flex items-center justify-center bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
                         >
                             Generate Palette
                         </button>
