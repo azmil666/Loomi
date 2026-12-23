@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { FileUpload } from "@/components/ui/file-upload";
@@ -15,11 +15,19 @@ export default function PaletteTool() {
     const [file, setFile] = useState<File | null>(null);
     const [palette, setPalette] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
+    const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (copiedIndex === null) return;
+        const timer = setTimeout(() => setCopiedIndex(null), 1500);
+        return () => clearTimeout(timer);
+    }, [copiedIndex]);
 
     const handleFileChange = (newFiles: File[]) => {
         if (!newFiles.length) {
             setFile(null);
             setPalette([]);
+            setCopiedIndex(null);
             return;
         }
 
@@ -34,6 +42,7 @@ export default function PaletteTool() {
 
         setFile(selected);
         setPalette([]);
+        setCopiedIndex(null);
     };
 
     const handleGenerate = async () => {
@@ -53,7 +62,17 @@ export default function PaletteTool() {
             const data = await res.json();
 
             if (data.palette && Array.isArray(data.palette)) {
-                setPalette(data.palette);
+                const seen = new Set<string>();
+                const uniquePalette: string[] = [];
+                for (const raw of data.palette) {
+                    if (typeof raw !== "string") continue;
+                    const normalized = raw.trim().toLowerCase();
+                    if (!normalized || seen.has(normalized)) continue;
+                    seen.add(normalized);
+                    uniquePalette.push(normalized);
+                }
+                setPalette(uniquePalette);
+                setCopiedIndex(null);
                 toast.success("Palette generated!");
             } else {
                 toast.error("Palette extraction failed");
@@ -65,8 +84,9 @@ export default function PaletteTool() {
         }
     };
 
-    const copyColor = (color: string) => {
+    const copyColor = (color: string, index: number) => {
         navigator.clipboard.writeText(color);
+        setCopiedIndex(index);
         toast.success(`${color} copied`);
     };
 
@@ -132,19 +152,23 @@ export default function PaletteTool() {
                         </p>
 
                         <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
-                            {palette.map((color) => (
+                            {palette.map((color, index) => (
                                 <button
-                                    key={color}
+                                    key={`${color}-${index}`}
                                     type="button"
-                                    onClick={() => copyColor(color)}
-                                    className="cursor-pointer group text-left"
+                                    onClick={() => copyColor(color, index)}
+                                    className="cursor-pointer group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500 rounded-xl"
                                 >
                                     <div
-                                        className="h-20 rounded-xl border border-slate-900/[0.08] shadow-xs transition-transform group-hover:scale-105"
+                                        className={`h-20 rounded-xl border shadow-xs transition-[transform,box-shadow] duration-150 group-hover:scale-105 ${
+                                            copiedIndex === index
+                                                ? "border-lime-500 ring-2 ring-lime-400/70"
+                                                : "border-slate-900/[0.08]"
+                                        }`}
                                         style={{ backgroundColor: color }}
                                     />
                                     <p className="text-xs font-mono font-medium text-center mt-2 text-[#475569] group-hover:text-[#0F172A]">
-                                        {color}
+                                        {copiedIndex === index ? "Copied" : color}
                                     </p>
                                 </button>
                             ))}
