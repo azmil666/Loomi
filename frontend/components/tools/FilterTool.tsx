@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { FileUpload } from "@/components/ui/file-upload";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { MorphingSquare } from "@/components/ui/morphing-square";
-import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
-import { useRouter } from "next/navigation";
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -28,7 +28,6 @@ export default function FilterTool() {
     const [preview, setPreview] = useState<string | null>(null);
     const [selectedFilter, setSelectedFilter] = useState<FilterOption>(filters[0]);
     const [loading, setLoading] = useState(false);
-    const router = useRouter();
 
     const allowedTypes = [
         "image/png",
@@ -114,108 +113,105 @@ export default function FilterTool() {
     };
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
+        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-10 sm:py-14">
             {loading && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-                    <div className="flex flex-col items-center gap-6">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+                    <div className="flex flex-col items-center gap-5 rounded-2xl border border-slate-900/[0.08] bg-white px-8 py-6 shadow-xl">
                         <MorphingSquare />
-                        <p className="text-sm text-neutral-300 tracking-wide">
+                        <p className="text-sm font-medium text-[#0F172A]">
                             Applying filter...
                         </p>
                     </div>
                 </div>
             )}
 
-            <div className="mx-auto w-full max-w-3xl">
-                <header className="mb-12 flex items-center gap-4">
-                    <button
-                        onClick={() => router.back()}
-                        className="group flex items-center justify-center w-10 h-10 transition-all duration-200"
+            <header className="mb-8">
+                <Link
+                    href="/tools"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] transition-colors mb-4"
+                >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Back to Tools
+                </Link>
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
+                    Image Filters
+                </h1>
+                <p className="mt-2 text-base text-[#475569]">
+                    Apply color and tonal filters with instant live preview.
+                </p>
+            </header>
+
+            <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-2 shadow-sm">
+                <div className="w-full rounded-xl border border-slate-900/[0.08] overflow-hidden">
+                    <FileUpload onChange={handleFileChange} />
+                </div>
+
+                {preview && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-col items-center gap-6 p-6 sm:p-8 border-t border-slate-100 mt-2"
                     >
-                        <ArrowNarrowLeftIcon className="w-5 h-5 text-neutral-400 group-hover:text-white transition-colors duration-200" />
-                    </button>
+                        <div className="w-full flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <img
+                                src={preview}
+                                alt="Filtered preview"
+                                style={{ filter: selectedFilter.css }}
+                                className="max-h-96 object-contain rounded-lg transition duration-300"
+                            />
+                        </div>
 
-                    <div>
-                        <h1 className="text-4xl font-bold tracking-tighter text-white">
-                            Image Filters
-                        </h1>
-                        <p className="mt-2 text-neutral-400">
-                            Apply color and tonal filters with instant live preview.
-                        </p>
-                    </div>
-                </header>
+                        <div className="w-full">
+                            <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-3">
+                                Select Filter
+                            </label>
 
-                <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-2 shadow-2xl">
-                    <div className="w-full bg-neutral-950 rounded-xl border border-neutral-800 overflow-hidden">
-                        <FileUpload onChange={handleFileChange} />
-                    </div>
-
-                    {preview && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="flex flex-col items-center gap-6 p-8 border-t border-neutral-800 mt-2"
-                        >
-                            <div className="w-full flex justify-center rounded-xl border border-neutral-800 bg-neutral-950 p-4">
-                                <img
-                                    src={preview}
-                                    alt="Filtered preview"
-                                    style={{ filter: selectedFilter.css }}
-                                    className="max-h-96 object-contain rounded-lg transition duration-300"
-                                />
-                            </div>
-
-                            <div className="w-full">
-                                <label className="block text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-3">
-                                    Select Filter
-                                </label>
-
-                                <div className="w-full overflow-x-auto">
-                                    <div className="flex gap-3 pb-2">
-                                        {filters.map((f) => (
-                                            <button
-                                                key={f.value}
-                                                type="button"
-                                                onClick={() => setSelectedFilter(f)}
-                                                className={cn(
-                                                    "flex flex-col items-center shrink-0 p-2 rounded-xl border transition-all duration-200",
-                                                    selectedFilter.value === f.value
-                                                        ? "bg-neutral-800/80 border-white/30 text-white"
-                                                        : "bg-neutral-900/60 border-neutral-800 text-neutral-400 hover:bg-neutral-800/40 hover:text-neutral-200"
-                                                )}
-                                            >
-                                                <img
-                                                    src={preview}
-                                                    alt={f.name}
-                                                    style={{ filter: f.css }}
-                                                    className="w-20 h-20 object-cover rounded-lg border border-neutral-800"
-                                                />
-                                                <span className="text-xs font-medium mt-2">
-                                                    {f.name}
-                                                </span>
-                                            </button>
-                                        ))}
-                                    </div>
+                            <div className="w-full overflow-x-auto">
+                                <div className="flex gap-3 pb-2">
+                                    {filters.map((f) => (
+                                        <button
+                                            key={f.value}
+                                            type="button"
+                                            onClick={() => setSelectedFilter(f)}
+                                            className={cn(
+                                                "flex flex-col items-center shrink-0 p-2 rounded-xl border transition-all duration-200",
+                                                selectedFilter.value === f.value
+                                                    ? "bg-lime-50 border-lime-500 text-[#0F172A] shadow-2xs"
+                                                    : "bg-white border-slate-200 text-[#475569] hover:border-slate-300 hover:text-[#0F172A]"
+                                            )}
+                                        >
+                                            <img
+                                                src={preview}
+                                                alt={f.name}
+                                                style={{ filter: f.css }}
+                                                className="w-20 h-20 object-cover rounded-lg border border-slate-200"
+                                            />
+                                            <span className="text-xs font-semibold mt-2">
+                                                {f.name}
+                                            </span>
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="w-full flex justify-end">
-                                <button
-                                    onClick={handleApplyFilter}
-                                    disabled={loading}
-                                    className={cn(
-                                        "w-full sm:w-auto h-12 px-10 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center",
-                                        "bg-white text-black hover:bg-neutral-200 active:scale-95",
-                                        "disabled:bg-neutral-800 disabled:text-neutral-500 disabled:cursor-not-allowed"
-                                    )}
-                                >
-                                    Apply & Download
-                                </button>
-                            </div>
-                        </motion.div>
-                    )}
-                </div>
+                        <div className="w-full flex justify-end">
+                            <button
+                                type="button"
+                                onClick={handleApplyFilter}
+                                disabled={loading}
+                                className={cn(
+                                    "w-full sm:w-auto h-11 px-8 rounded-full font-semibold text-sm transition-all duration-200 flex items-center justify-center",
+                                    "bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.98]",
+                                    "disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                                )}
+                            >
+                                Apply &amp; Download
+                            </button>
+                        </div>
+                    </motion.div>
+                )}
             </div>
-        </main>
+        </div>
     );
 }

@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { Upload, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GridPattern } from "@/components/ui/file-upload";
 import { MorphingSquare } from "@/components/ui/morphing-square";
-import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
 
 const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -53,8 +53,6 @@ function clampGridValue(value: number): number {
 }
 
 export default function SplitterTool() {
-    const router = useRouter();
-
     const [file, setFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
     const [naturalSize, setNaturalSize] = useState<{
@@ -205,62 +203,64 @@ export default function SplitterTool() {
     const padLen = Math.max(2, String(totalTiles).length);
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
+        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 py-10 sm:py-14">
             {loading && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-                    <div className="flex flex-col items-center gap-6">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+                    <div className="flex flex-col items-center gap-5 rounded-2xl border border-slate-900/[0.08] bg-white px-8 py-6 shadow-xl">
                         <MorphingSquare />
-                        <p className="text-sm text-neutral-300 tracking-wide">
+                        <p className="text-sm font-medium text-[#0F172A]">
                             Splitting image into {totalTiles} tiles...
                         </p>
                     </div>
                 </div>
             )}
 
-            <div className="mx-auto w-full max-w-4xl">
-                <header className="mb-12 flex items-center gap-4">
-                    <button
-                        type="button"
-                        onClick={() => router.back()}
-                        aria-label="Go back"
-                        className="group flex items-center justify-center w-10 h-10 transition-all duration-200"
+            <div>
+                <header className="mb-8">
+                    <Link
+                        href="/tools"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] transition-colors mb-4"
                     >
-                        <ArrowNarrowLeftIcon className="w-5 h-5 text-neutral-400 group-hover:text-white transition-colors duration-200" />
-                    </button>
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        Back to Tools
+                    </Link>
 
                     <div>
-                        <h1 className="text-4xl font-bold tracking-tighter text-white">
+                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
                             Image Splitter
                         </h1>
-                        <p className="mt-2 text-neutral-400">
+                        <p className="mt-2 text-base text-[#475569]">
                             Slice images into pixel-exact grid tiles for carousels, grids, and print.
                         </p>
                     </div>
                 </header>
 
-                <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-2 shadow-2xl">
-                    {/* Dropzone */}
+                <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-2 shadow-sm">
+                    {/* Dropzone with light grid-tile aesthetic */}
                     <div
                         {...getRootProps()}
                         className={cn(
-                            "w-full bg-neutral-950 rounded-xl border border-dashed transition-colors cursor-pointer p-8 text-center",
+                            "relative overflow-hidden w-full bg-white rounded-xl border border-dashed transition-colors cursor-pointer p-10 text-center",
                             isDragActive
-                                ? "border-white bg-neutral-900/60"
-                                : "border-neutral-800 hover:border-neutral-700"
+                                ? "border-lime-500 bg-lime-50/30"
+                                : "border-slate-300 hover:border-slate-400"
                         )}
                     >
                         <input {...getInputProps()} />
-                        <div className="flex flex-col items-center justify-center gap-3">
-                            <div className="w-11 h-11 rounded-lg bg-neutral-900 border border-neutral-800 flex items-center justify-center">
-                                <Upload className="w-5 h-5 text-neutral-300" />
+                        <div className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent)]">
+                            <GridPattern />
+                        </div>
+                        <div className="relative z-10 flex flex-col items-center justify-center gap-3">
+                            <div className="w-12 h-12 rounded-xl bg-white border border-slate-900/[0.08] shadow-sm flex items-center justify-center">
+                                <Upload className="w-5 h-5 text-[#475569]" />
                             </div>
                             <div>
-                                <p className="text-sm font-semibold text-neutral-200">
+                                <p className="text-sm font-semibold text-[#0F172A]">
                                     {isDragActive
                                         ? "Drop image here"
                                         : "Drag & drop an image or click to browse"}
                                 </p>
-                                <p className="text-xs text-neutral-500 mt-1">
+                                <p className="text-xs text-[#64748B] mt-1">
                                     PNG, JPEG, WEBP, AVIF, GIF, TIFF — max 5 MB
                                 </p>
                             </div>
@@ -269,13 +269,13 @@ export default function SplitterTool() {
                         {file && (
                             <div
                                 onClick={(e) => e.stopPropagation()}
-                                className="mt-5 mx-auto max-w-md flex items-center justify-between gap-3 rounded-lg border border-neutral-800 bg-neutral-900/80 px-4 py-2.5 text-left"
+                                className="relative z-10 mt-5 mx-auto max-w-md flex items-center justify-between gap-3 rounded-xl border border-slate-900/[0.08] bg-white px-4 py-2.5 text-left shadow-xs"
                             >
                                 <div className="min-w-0">
-                                    <p className="text-sm font-medium text-neutral-200 truncate">
+                                    <p className="text-sm font-medium text-[#0F172A] truncate">
                                         {file.name}
                                     </p>
-                                    <p className="text-xs text-neutral-400">
+                                    <p className="text-xs text-[#64748B]">
                                         {formatBytes(file.size)}
                                     </p>
                                 </div>
@@ -283,7 +283,7 @@ export default function SplitterTool() {
                                     type="button"
                                     onClick={handleClearFile}
                                     aria-label="Remove image"
-                                    className="p-1.5 rounded-md text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition"
+                                    className="p-1.5 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 transition"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
@@ -295,11 +295,11 @@ export default function SplitterTool() {
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="flex flex-col gap-6 p-6 sm:p-8 border-t border-neutral-800 mt-2"
+                            className="flex flex-col gap-6 p-6 sm:p-8 border-t border-slate-100 mt-2"
                         >
                             {/* Presets */}
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mr-2">
+                                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mr-2">
                                     Presets
                                 </span>
                                 {GRID_PRESETS.map((preset) => {
@@ -316,8 +316,8 @@ export default function SplitterTool() {
                                             className={cn(
                                                 "px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition",
                                                 active
-                                                    ? "bg-white text-black border-white"
-                                                    : "bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                                                    ? "bg-[#111111] text-white border-[#111111]"
+                                                    : "bg-white border-slate-200 text-[#475569] hover:bg-slate-50 hover:text-[#0F172A]"
                                             )}
                                         >
                                             {preset.label}
@@ -331,7 +331,7 @@ export default function SplitterTool() {
                                 <div className="flex flex-col">
                                     <label
                                         htmlFor="split-rows"
-                                        className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2"
+                                        className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2"
                                     >
                                         Rows (1–10)
                                     </label>
@@ -345,14 +345,14 @@ export default function SplitterTool() {
                                         onChange={(e) =>
                                             setRows(clampGridValue(Number(e.target.value)))
                                         }
-                                        className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                                        className="bg-slate-50 border border-slate-200 text-sm rounded-lg px-4 py-2.5 text-[#0F172A] focus:border-slate-400 outline-none"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
                                     <label
                                         htmlFor="split-cols"
-                                        className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2"
+                                        className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2"
                                     >
                                         Columns (1–10)
                                     </label>
@@ -366,14 +366,14 @@ export default function SplitterTool() {
                                         onChange={(e) =>
                                             setCols(clampGridValue(Number(e.target.value)))
                                         }
-                                        className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                                        className="bg-slate-50 border border-slate-200 text-sm rounded-lg px-4 py-2.5 text-[#0F172A] focus:border-slate-400 outline-none"
                                     />
                                 </div>
 
                                 <div className="flex flex-col">
                                     <label
                                         htmlFor="split-format"
-                                        className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2"
+                                        className="text-[11px] uppercase tracking-wider font-semibold text-[#64748B] mb-2"
                                     >
                                         Output Format
                                     </label>
@@ -383,7 +383,7 @@ export default function SplitterTool() {
                                         onChange={(e) =>
                                             setFormat(e.target.value as SplitFormat)
                                         }
-                                        className="bg-neutral-900 border border-neutral-800 text-sm rounded-lg px-4 py-2.5 text-neutral-200 focus:ring-1 focus:ring-neutral-700 outline-none"
+                                        className="bg-slate-50 border border-slate-200 text-sm rounded-lg px-4 py-2.5 text-[#0F172A] focus:border-slate-400 outline-none"
                                     >
                                         <option value="">Original</option>
                                         <option value="png">PNG</option>
@@ -399,26 +399,26 @@ export default function SplitterTool() {
                                     type="checkbox"
                                     checked={reverse}
                                     onChange={(e) => setReverse(e.target.checked)}
-                                    className="mt-0.5 h-4 w-4 accent-white rounded cursor-pointer"
+                                    className="mt-0.5 h-4 w-4 accent-[#111111] rounded cursor-pointer"
                                 />
                                 <div>
-                                    <span className="text-sm font-medium text-neutral-200">
+                                    <span className="text-sm font-medium text-[#0F172A]">
                                         Reverse order (Instagram grid)
                                     </span>
-                                    <p className="text-xs text-neutral-500 mt-0.5">
+                                    <p className="text-xs text-[#64748B] mt-0.5">
                                         Numbers tiles from bottom-right to top-left so tile_01 is the last grid post.
                                     </p>
                                 </div>
                             </label>
 
                             {!isGridValid && (
-                                <p className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3.5 py-2">
+                                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2">
                                     Grid must produce at least 2 tiles (increase rows or columns).
                                 </p>
                             )}
 
                             {/* Live Grid Overlay Preview */}
-                            <div className="flex flex-col items-center gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
+                            <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
                                 <div className="relative inline-block max-w-full overflow-hidden rounded-lg">
                                     <img
                                         src={preview}
@@ -447,9 +447,9 @@ export default function SplitterTool() {
                                             return (
                                                 <div
                                                     key={idx}
-                                                    className="border border-white/45 bg-black/10 flex items-center justify-center"
+                                                    className="border border-white/70 bg-slate-900/10 flex items-center justify-center"
                                                 >
-                                                    <span className="px-1.5 py-0.5 rounded bg-black/65 text-[11px] font-mono font-semibold text-white">
+                                                    <span className="px-1.5 py-0.5 rounded bg-slate-900/75 text-[11px] font-mono font-semibold text-white">
                                                         {String(tileNumber).padStart(padLen, "0")}
                                                     </span>
                                                 </div>
@@ -458,8 +458,8 @@ export default function SplitterTool() {
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-neutral-400">
-                                    <span className="font-medium text-neutral-200">
+                                <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#64748B]">
+                                    <span className="font-semibold text-[#0F172A]">
                                         {totalTiles} {totalTiles === 1 ? "tile" : "tiles"}
                                     </span>
                                     {naturalSize && (
@@ -479,18 +479,18 @@ export default function SplitterTool() {
                                     onClick={handleSplit}
                                     disabled={loading || !isGridValid}
                                     className={cn(
-                                        "w-full sm:w-auto h-12 px-10 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center",
-                                        "bg-white text-black hover:bg-neutral-200 active:scale-95",
-                                        "disabled:bg-neutral-800 disabled:text-neutral-500 disabled:cursor-not-allowed"
+                                        "w-full sm:w-auto h-11 px-8 rounded-full font-semibold text-sm transition-all duration-200 flex items-center justify-center",
+                                        "bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] active:scale-[0.98]",
+                                        "disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                                     )}
                                 >
-                                    Split & Download ZIP
+                                    Split &amp; Download ZIP
                                 </button>
                             </div>
                         </motion.div>
                     )}
                 </div>
             </div>
-        </main>
+        </div>
     );
 }

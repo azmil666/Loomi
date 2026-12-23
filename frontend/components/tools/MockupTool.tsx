@@ -1,8 +1,7 @@
 "use client";
 
-import ArrowNarrowLeftIcon from "@/components/ui/arrow-narrow-left-icon";
-import { Check, Copy, Download } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Check, Copy, Download } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import ControlsPanel from "./mockup/ControlsPanel";
@@ -41,7 +40,6 @@ function createSampleScreenshot(): HTMLCanvasElement {
 }
 
 export default function MockupTool() {
-    const router = useRouter();
     const [options, setOptions] = useState<MockupOptions>(DEFAULT_MOCKUP_OPTIONS);
     const [fileName, setFileName] = useState<string | null>(null);
     const [imageSize, setImageSize] = useState<{ w: number; h: number }>({
@@ -267,23 +265,22 @@ export default function MockupTool() {
     };
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-50 py-35 px-6">
-            <div className="mx-auto w-full max-w-6xl">
-                <header className="mb-10 flex items-start gap-4">
-                    <button
-                        type="button"
-                        onClick={() => router.back()}
-                        aria-label="Go back"
-                        className="group flex items-center justify-center w-10 h-10 transition-all duration-200"
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
+            <div>
+                <header className="mb-8">
+                    <Link
+                        href="/tools"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] transition-colors mb-4"
                     >
-                        <ArrowNarrowLeftIcon className="w-5 h-5 text-neutral-400 group-hover:text-white transition-colors duration-200" />
-                    </button>
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        Back to Tools
+                    </Link>
 
                     <div>
-                        <h1 className="text-4xl font-bold tracking-tighter text-white">
+                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">
                             Mockup Framer
                         </h1>
-                        <p className="mt-2 text-neutral-400">
+                        <p className="mt-2 text-base text-[#475569]">
                             Frame screenshots in browser, macOS, or iPhone mockups with custom gradients, shadows, and Retina-sharp export.
                         </p>
                     </div>
@@ -296,7 +293,7 @@ export default function MockupTool() {
                         onReset={handleReset}
                     />
 
-                    <div className="flex flex-col gap-4 lg:sticky lg:top-8">
+                    <div className="flex flex-col gap-4 lg:sticky lg:top-20">
                         <DropZone
                             fileName={fileName}
                             imageSize={fileName ? imageSize : null}
@@ -305,23 +302,23 @@ export default function MockupTool() {
 
                         <div
                             ref={containerRef}
-                            className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 shadow-2xl flex flex-col items-center justify-center min-h-[420px]"
+                            className="rounded-2xl border border-slate-900/[0.08] bg-white p-6 shadow-sm flex flex-col items-center justify-center min-h-[420px]"
                         >
                             <canvas
                                 ref={canvasRef}
                                 aria-label="Mockup preview canvas"
                                 className="rounded-lg max-w-full"
                             />
-                            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-neutral-400">
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-[#64748B]">
                                 <span>
                                     Output:{" "}
-                                    <strong className="text-neutral-200 font-medium">
+                                    <strong className="text-[#0F172A] font-semibold">
                                         {estimatedOutput.canvasW} ×{" "}
                                         {estimatedOutput.canvasH} px
                                     </strong>
                                 </span>
                                 {estimatedOutput.clamped && (
-                                    <span className="text-amber-400">
+                                    <span className="text-amber-600">
                                         (Auto-clamped to browser canvas limits)
                                     </span>
                                 )}
@@ -329,10 +326,10 @@ export default function MockupTool() {
                         </div>
 
                         {/* Export Bar */}
-                        <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-4 flex flex-wrap items-center justify-between gap-4">
+                        <div className="rounded-2xl border border-slate-900/[0.08] bg-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
                             <div className="flex flex-wrap items-center gap-3">
                                 <div
-                                    className="flex items-center rounded-lg bg-neutral-950 border border-neutral-800 p-0.5"
+                                    className="flex items-center rounded-lg bg-slate-100 border border-slate-200 p-0.5"
                                     role="group"
                                     aria-label="Export format"
                                 >
@@ -350,10 +347,10 @@ export default function MockupTool() {
                                                         exportFormat: fmt,
                                                     })
                                                 }
-                                                className={`px-2.5 py-1 rounded-md text-xs font-medium uppercase transition ${
+                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold uppercase transition ${
                                                     options.exportFormat === fmt
-                                                        ? "bg-white text-neutral-950"
-                                                        : "text-neutral-400 hover:text-white"
+                                                        ? "bg-[#111111] text-white"
+                                                        : "text-[#475569] hover:text-[#0F172A]"
                                                 }`}
                                             >
                                                 {fmt}
@@ -363,7 +360,7 @@ export default function MockupTool() {
                                 </div>
 
                                 <div
-                                    className="flex items-center rounded-lg bg-neutral-950 border border-neutral-800 p-0.5"
+                                    className="flex items-center rounded-lg bg-slate-100 border border-slate-200 p-0.5"
                                     role="group"
                                     aria-label="Export scale"
                                 >
@@ -380,10 +377,10 @@ export default function MockupTool() {
                                                     exportScale: s,
                                                 })
                                             }
-                                            className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
+                                            className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
                                                 options.exportScale === s
-                                                    ? "bg-white text-neutral-950"
-                                                    : "text-neutral-400 hover:text-white"
+                                                    ? "bg-[#111111] text-white"
+                                                    : "text-[#475569] hover:text-[#0F172A]"
                                             }`}
                                         >
                                             {s}x
@@ -392,7 +389,7 @@ export default function MockupTool() {
                                 </div>
 
                                 {options.exportFormat !== "png" && (
-                                    <label className="flex items-center gap-2 text-xs text-neutral-400">
+                                    <label className="flex items-center gap-2 text-xs text-[#475569]">
                                         <span>
                                             Quality{" "}
                                             {Math.round(
@@ -414,7 +411,7 @@ export default function MockupTool() {
                                                     ),
                                                 })
                                             }
-                                            className="w-20 accent-white cursor-pointer"
+                                            className="w-20 accent-[#111111] cursor-pointer"
                                         />
                                     </label>
                                 )}
@@ -425,10 +422,10 @@ export default function MockupTool() {
                                     type="button"
                                     disabled={exporting}
                                     onClick={handleCopy}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-neutral-900 border border-neutral-800 text-neutral-200 hover:bg-neutral-800 hover:text-white disabled:opacity-50 transition"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-[#0F172A] hover:bg-slate-50 disabled:opacity-50 transition"
                                 >
                                     {copied ? (
-                                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                        <Check className="w-3.5 h-3.5 text-emerald-600" />
                                     ) : (
                                         <Copy className="w-3.5 h-3.5" />
                                     )}
@@ -439,7 +436,7 @@ export default function MockupTool() {
                                     type="button"
                                     disabled={exporting}
                                     onClick={handleDownload}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-white text-neutral-950 hover:bg-neutral-200 disabled:opacity-50 transition"
+                                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold bg-[#A3E635] text-[#0F172A] hover:bg-[#BEF264] disabled:opacity-50 transition"
                                 >
                                     <Download className="w-3.5 h-3.5" />
                                     Download
@@ -449,6 +446,6 @@ export default function MockupTool() {
                     </div>
                 </div>
             </div>
-        </main>
+        </div>
     );
 }
