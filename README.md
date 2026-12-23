@@ -2,8 +2,6 @@
   <img src="docs/assets/loomi-git.webp" alt="Loomi Logo" width="360" />
 </p>
 
-<h1 align="center">Loomi</h1>
-
 <p align="center">
   Full-stack image processing toolkit for format conversion, compression, editing, grid splitting, watermarking, and ML-powered background removal.
 </p>
