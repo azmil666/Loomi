@@ -1,281 +1,174 @@
 <p align="center">
-  <img src="docs/assets/loomi-git.webp" alt="Loomi Logo" width="420"/>
+  <img src="docs/assets/loomi-git.webp" alt="Loomi Logo" width="360" />
 </p>
 
----
+<h1 align="center">Loomi</h1>
+
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-App_Router-black?style=for-the-badge&logo=nextdotjs" />
-  <img src="https://img.shields.io/badge/TypeScript-Strict-blue?style=for-the-badge&logo=typescript" />
-  <img src="https://img.shields.io/badge/Express-API-black?style=for-the-badge&logo=express" />
-  <img src="https://img.shields.io/badge/Sharp-Image_Engine-111111?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/FastAPI-ML_Service-009688?style=for-the-badge&logo=fastapi" />
-  <img src="https://img.shields.io/badge/Cloudinary-Image_Storage-3448C5?style=for-the-badge&logo=cloudinary" />
- <img src="https://img.shields.io/badge/Sharp-Image_Processing-111111?style=for-the-badge" />
-<img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" />
-</p>
+  Full-stack image processing toolkit for format conversion, compression, editing, grid splitting, watermarking, and ML-powered background removal.
 </p>
 
----
-
-**Loomi** is a modern, dark-themed image toolkit built with a scalable full-stack architecture.
-
-It is designed as a structured, professional-grade image processing platform providing a growing suite of high-performance image tools including conversion, compression, resizing, cropping, metadata removal, and ML-powered background removal.
-
-Currently in active development.
-
----
-
-## ✨ Current Features
-
-### 🖼 Image Converter
-- PNG, JPEG, WebP, AVIF, GIF, TIFF support
-- Size comparison (before vs after)
-- Memory-based processing
-- Strict validation
-
-### 🗜 Image Compressor
-- Quality-based compression
-- Compression savings percentage
-- Real-time processing feedback
-
-### ✂️ Image Cropper
-- Crop images to custom dimensions
-- Fast in-memory processing using Sharp
-- Instant download of cropped image
-
-### 📏 Image Resizer
-- Resize images to custom width and height
-- Maintains high-quality output
-- Supports multiple image formats
-
-### 🔒 Metadata Stripper
-- Removes EXIF metadata from images
-- Protects privacy (GPS, camera info, timestamps)
-- Instant metadata-free image download
-
-### 🎯 Background Removal (ML Powered)
-- AI-based subject extraction
-- Transparent PNG output
-- Python FastAPI microservice
-- Node ↔ ML service communication
-
-### 📦 Bulk Image Processor
-- Process multiple images simultaneously
-- Supports compress, resize, convert, and metadata stripping
-- Multi-file drag & drop upload
-- Dynamic operation controls
-- Downloads processed images as a ZIP archive
-
-### 🔤 Image → ASCII Generator
-- Converts images into ASCII art
-- Python-powered processing via FastAPI ML service
-- Adjustable ASCII density and contrast mapping
-- Copy ASCII output directly to clipboard
-
-### 🌫 Image Blur Tool
-- Apply blur effects to selected regions
-- Simple brush-based interaction
-- Ideal for redacting sensitive information
-
-### 🎨 Image Filter Tool
-- Apply visual filters to images
-- Real-time preview
-- Fast processing using Sharp
-
-### 🔳 Image → QR Generator
-- Convert uploaded images into shareable QR codes
-- Images are securely stored via Cloudinary
-- QR links allow instant access to the uploaded image
-- Download generated QR codes directly
-
-### 🧩 Image Splitter
-- Slice images into pixel-exact grids with live grid overlay preview
-- Presets (`3×1`, `3×2`, `3×3`, `2×2`) and custom grids (`1–10` rows/columns, `rows × cols ≥ 2`)
-- Optional reverse numbering for Instagram grids and `png` / `jpeg` / `webp` output
-- API: `POST /api/split` (`multipart/form-data`, file field `image`, form fields `rows`, `cols`, `format`, `reverse`; returns `loomi-split.zip`; limits: `1–10` rows/cols, `5 MB` max upload)
-
-### 🪪 Watermark & Stamp Studio
-- Apply text or logo watermarks with live preview, opacity, rotation (`-180°` to `180°`), and `single` (9-point position + margin) or `tile` (with optional staggered rows) layouts
-- Output in original format or `png` / `jpeg` / `webp` with quality control
-- API: `POST /api/watermark` (`multipart/form-data`, file fields `image` + optional `logo`; option fields `mode`, `text`, `fontSize`, `color`, `bold`, `scale`, `opacity`, `rotation`, `layout`, `position`, `margin`, `gap`, `staggered`, `format`, `quality`; returns the watermarked image; limits: `5 MB` per file, `PNG`/`JPEG`/`WebP` logos only, text up to `100` chars)
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Express-5-111111?style=flat-square&logo=express" alt="Express 5" />
+  <img src="https://img.shields.io/badge/Sharp-0.34-99CC00?style=flat-square" alt="Sharp" />
+  <img src="https://img.shields.io/badge/FastAPI-0.135-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
+</p>
 
 ---
 
-## 🛠 Tech Stack
+## Landing Page Preview
 
-### Frontend
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Modular tool-based UI architecture
+![Loomi Landing Page](docs/assets/loomi-landing-page.png)
 
-### Backend (API Layer)
-- Express
-- TypeScript
-- Sharp (image processing engine)
-- Multer (memory-based file handling)
-- Cloudinary (image storage and public URL hosting)
-- Layered architecture (routes → controllers → services → middleware)
-- Axios (internal ML service communication)
-
-### ML Microservice
-- FastAPI
-- Python
-- Background removal model
-- Isolated microservice architecture
-- ASCII image generation service
+*Loomi web interface running locally at `http://localhost:3000`.*
 
 ---
 
-## 🧱 Project Structure
+## About Loomi
 
+Loomi is a modular, multi-service image utility suite designed around fast in-memory image processing and a clean web workspace. Instead of relying on separate single-purpose websites, Loomi consolidates 15 everyday image workflows—covering conversion, compression, cropping, resizing, metadata stripping, watermarking, grid splitting, mockup framing, and AI background removal—into a unified Next.js interface backed by an Express + Sharp API and a Python FastAPI ML microservice.
+
+---
+
+## Features
+
+All 15 tools have working frontend pages under `/tools/*`. Tools that depend on the Python ML microservice or external cloud credentials are labeled below.
+
+### Conversion & Optimization
+- **Image Converter** (`/tools/converter`) — Convert between PNG, JPEG, WebP, AVIF, GIF, and TIFF with before/after size comparison.
+- **Image Compressor** (`/tools/compressor`) — Quality-controlled compression (`10–100`) across WebP, PNG, JPEG, AVIF, TIFF, and GIF with savings percentage readout.
+- **Metadata Stripper** (`/tools/strip-metadata`) — Re-encodes images in memory via Sharp to strip EXIF, GPS, and camera metadata.
+
+### Editing
+- **Image Cropper** (`/tools/crop`) — Interactive crop selection (`react-image-crop`) with server-side extraction.
+- **Image Resizer** (`/tools/resizer`) — Resize images by target width and/or height while preserving aspect ratio (`fit: "inside"`, `withoutEnlargement: true`).
+- **Blur Brush** (`/tools/blur`) — Paint a brush mask on a canvas overlay to selectively apply a Gaussian blur (`blur(20)`) to sensitive regions.
+- **Image Filters** (`/tools/filters`) — Live CSS preview and Sharp-rendered `Original`, `B/W`, `Warm`, `Cool`, `Sepia`, and `Bright` filters.
+- **Image Splitter** (`/tools/splitter`) — Slice images into `1–10 × 1–10` pixel-exact grids (presets `3×1`, `3×2`, `3×3`, `2×2` or custom), with EXIF orientation support, `png`/`jpeg`/`webp` output, optional reverse numbering for Instagram grids, and ZIP export (`loomi-split.zip`).
+- **Watermark & Stamp Studio** (`/tools/watermark`) — Apply text or `PNG`/`JPEG`/`WebP` logo watermarks with opacity (`0–100%`), rotation (`-180°` to `180°`), single 9-point placement or tiled/staggered grids, and live approximate preview.
+
+### Utilities
+- **Image → ASCII** (`/tools/ascii`) — Sharp-powered luminance pipeline with calibrated cell metrics, presets, auto-levels, tone controls, Sobel edge boost, Floyd-Steinberg / Bayer 4×4 dithering, optional color output, and `.txt` / `.html` / `.png` export.
+- **Palette Generator** (`/tools/palette`) — Extracts up to 6 dominant hex color swatches (`get-image-colors` + Sharp) with one-click clipboard copy.
+- **Mockup Framer** (`/tools/mockup`) — 100% client-side HTML5 Canvas tool for framing screenshots in browser, macOS, or iPhone frames with custom gradients, grain, shadows, and `1×`/`2×`/`3×` PNG/JPEG/WebP export.
+
+### Batch Processing
+- **Bulk Processor** (`/tools/bulk`) — Upload up to 20 images (`10 MB` max per file) to compress, resize, convert, or strip metadata in one request, returned as `loomi-bulk-output.zip`.
+
+### External / Microservice-Dependent Tools
+- **Background Removal** (`/tools/background-removal`) — Extracts subjects as transparent PNGs. *Requires the Python `ml-service` (`rembg`) to be running.*
+- **Image → QR** (`/tools/image-to-qr`) — Uploads an image to Cloudinary and generates a scannable QR code (`qrcode`) linking to the hosted URL. *Requires `CLOUDINARY_*` credentials in `backend/.env`.*
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js `16.1.6` (App Router), React `19.2.3`, TypeScript `5`, Tailwind CSS `4`, Framer Motion (`framer-motion` / `motion`), `lucide-react`, `react-dropzone`, `react-image-crop`, `sonner` |
+| **Backend API** | Express `5.2.1`, TypeScript `5.9.3`, Multer `2.1.0` (memory storage), `archiver`, `axios`, `qrcode`, `streamifier`, `cors`, `dotenv` |
+| **Image Processing** | `sharp` `0.34.5`, `get-image-colors` `4.0.1` |
+| **ML Service** | Python, FastAPI `0.135.1`, Uvicorn `0.41.0`, `rembg` `2.0.72`, `onnxruntime`, PyTorch / `torchvision`, OpenCV (`opencv-python-headless`), `realesrgan`, `basicsr` |
+| **Storage & Hosting** | Cloudinary `2.9.0` (used only by `/api/qr/image`) |
+| **Dev Tooling** | `ts-node-dev`, ESLint (`eslint-config-next`), TypeScript (`tsc`) |
+
+---
+
+## Architecture
+
+Loomi uses a three-service architecture for server-side processing, alongside purely client-side canvas rendering for Mockup Framer:
+
+```mermaid
+flowchart LR
+    U[User Browser] --> FE["Frontend (Next.js :3000)"]
+    FE -- "Client-side Canvas" --> FE
+    FE -- "HTTP multipart/form-data" --> BE["Backend API (Express :5000)"]
+    BE -- "In-memory buffers" --> SHARP["Sharp / Archiver / QRCode"]
+    BE -- "POST /remove-bg" --> ML["ML Service (FastAPI :8000 / rembg)"]
+    BE -- "upload_stream" --> CLD["Cloudinary (QR image hosting)"]
+    BE -- "Processed image / ZIP / JSON" --> FE
 ```
 
+- **Frontend (`frontend/`)**: Handles file selection, client-side validation, tool controls, and previews. Calls the Express backend via `NEXT_PUBLIC_API_URL` (default `http://localhost:5000`), except Mockup Framer which runs entirely in the browser.
+- **Backend API (`backend/`)**: Receives uploads via `multer.memoryStorage()` (no local disk persistence), processes images in memory with `sharp`, streams ZIP archives via `archiver`, proxies background removal to `ml-service`, and uploads QR source images to Cloudinary.
+- **ML Service (`ml-service/`)**: Isolated FastAPI service exposing `/remove-bg` (used by the backend), plus experimental `/depth` (MiDaS) and `/upscale` (Real-ESRGAN) endpoints.
+
+---
+
+## Project Structure
+
+```text
 Loomi/
 ├── backend/
 │   ├── src/
-│   │   ├── routes/
-│   │   │   ├── convert.routes.ts
-│   │   │   ├── compress.routes.ts
-│   │   │   ├── crop.routes.ts
-│   │   │   ├── resize.routes.ts
-│   │   │   ├── stripMetadata.routes.ts
-│   │   │   ├── background.routes.ts
-│   │   │   ├── bulk.routes.ts
-│   │   │   ├── blur.routes.ts
-│   │   │   ├── ascii.routes.ts
-│   │   │   └── filters.routes.ts
-│   │   │
-│   │   ├── controllers/
-│   │   │   ├── convert.controller.ts
-│   │   │   ├── compress.controller.ts
-│   │   │   ├── crop.controller.ts
-│   │   │   ├── resize.controller.ts
-│   │   │   ├── stripMetadata.controller.ts
-│   │   │   ├── background.controller.ts
-│   │   │   ├── bulk.controller.ts
-│   │   │   ├── blur.controller.ts
-│   │   │   ├── ascii.controller.ts
-│   │   │   └── filters.controller.ts
-│   │   │
-│   │   ├── services/
-│   │   │   ├── convert.service.ts
-│   │   │   ├── compress.service.ts
-│   │   │   ├── crop.service.ts
-│   │   │   ├── resize.service.ts
-│   │   │   ├── stripMetadata.service.ts
-│   │   │   ├── background.service.ts
-│   │   │   ├── bulk.service.ts
-│   │   │   ├── blur.service.ts
-│   │   │   ├── ascii.service.ts
-│   │   │   └── filters.service.ts
-│   │   │
-│   │   ├── middleware/
-│   │   │   └── upload.middleware.ts
-│   │   ├── lib/
-│   │   │   └── cloudinary.ts
-│   │   │
-│   │   ├── app.ts
-│   │   └── server.ts
-│   │
+│   │   ├── controllers/        # Request parsing, validation, response formatting
+│   │   ├── lib/                # Cloudinary client configuration
+│   │   ├── middleware/         # Shared Multer memory upload config (5 MB limit)
+│   │   ├── routes/             # Express route definitions (/api/*)
+│   │   ├── services/           # Sharp, Archiver, QR, ASCII, Split, Watermark logic
+│   │   ├── app.ts              # Express app & route mounting
+│   │   └── server.ts           # HTTP server entrypoint (port 5000)
+│   ├── .env.example
 │   └── package.json
-│
 ├── frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   └── tools/
-│   │   │       ├── converter/
-│   │   │       ├── compressor/
-│   │   │       ├── crop/
-│   │   │       ├── resize/
-│   │   │       ├── strip-metadata/
-│   │   │       ├── background-removal/
-│   │   │       ├── bulk/
-│   │   │       ├── ascii/
-│   │   │       ├── blur/
-│   │   │       └── filters/
-│   │   │ 
-│   │   ├── components/
-│   │   │   ├── tools/
-│   │   │   │   ├── ConverterTool.tsx
-│   │   │   │   ├── CompressorTool.tsx
-│   │   │   │   ├── CropTool.tsx
-│   │   │   │   ├── ResizeTool.tsx
-│   │   │   │   ├── MetadataStripperTool.tsx
-│   │   │   │   ├── BackgroundRemovalTool.tsx
-│   │   │   │   ├── BulkTool.tsx
-│   │   │   │   ├── AsciiTool.tsx
-│   │   │   │   ├── BlurTool.tsx
-│   │   │   │   └── FilterTool.tsx
-│   │   │   │
-│   │   │   └── ui/
-│   │   │
-│   │   └── lib/
-│   │
+│   ├── app/
+│   │   ├── tools/              # 15 tool routes + /tools directory
+│   │   ├── globals.css         # Theme tokens, shadows, motion curves
+│   │   ├── layout.tsx          # Root layout, fonts, MotionConfig, Toaster
+│   │   └── page.tsx            # Main landing page
+│   ├── components/
+│   │   ├── tools/              # Tool UIs + ascii/ and mockup/ modules
+│   │   ├── ui/                 # FileUpload grid dropzone, MorphingSquare, icons
+│   │   ├── Footer.tsx
+│   │   ├── Navbar.tsx
+│   │   ├── ToolsDirectory.tsx
+│   │   └── WakeBackend.tsx
 │   └── package.json
-│
-└── ml-service/
-    ├── app.py
-    └── requirements.txt
-    
-    
+├── ml-service/
+│   ├── app.py                  # FastAPI endpoints (/remove-bg, /depth, /upscale)
+│   └── requirements.txt
+├── docs/assets/                # README logo and landing page screenshot
+├── CODE_OF_CONDUCT.md
+├── LICENSE
+├── SECURITY.md
+└── README.md
 ```
-
-The backend follows a scalable layered architecture to allow future expansion .
 
 ---
 
-## 🚀 Running Locally
+## Getting Started
 
-Loomi uses a microservice architecture.
-You must run **three services** in separate terminals.
+### Prerequisites
 
----
-## 🔐 Environment Variables
+- **Node.js** (v20+ recommended; uses native `fetch`/`FormData` in Node tooling) and **npm**
+- **Python** (3.10+ recommended) with `venv` and `pip` (only required if running `ml-service` for Background Removal)
 
-Create a `.env` file inside the backend folder.
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/azmil666/Loomi.git
+cd Loomi
 ```
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-```
-### 1️⃣ ML Service (Background Removal)
+
+### 2. Start the ML Service (Optional — required for Background Removal)
 
 ```bash
 cd ml-service
-
-# create virtual environment (first time only)
 python -m venv venv
-
-# activate environment
-# macOS / Linux:
-source venv/bin/activate
-# Windows:
-venv\Scripts\activate
-
-# install dependencies
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# start FastAPI server
 uvicorn app:app --reload --port 8000
 ```
 
-Runs on:
+- **ML Service URL:** `http://localhost:8000`
+- **Swagger / OpenAPI Docs:** `http://localhost:8000/docs`
 
-```
-http://localhost:8000
-```
+### 3. Start the Backend API
 
-Swagger docs:
-
-```
-http://localhost:8000/docs
-```
-
----
-
-### 2️⃣ Backend API (Express)
+Create `backend/.env` if you need Cloudinary (for Image → QR) or a non-default ML service URL:
 
 ```bash
 cd backend
@@ -283,15 +176,10 @@ npm install
 npm run dev
 ```
 
-Runs on:
+- **Backend URL:** `http://localhost:5000`
+- **Production build:** `npm run build && npm start`
 
-```
-http://localhost:5000
-```
-
----
-
-### 3️⃣ Frontend (Next.js)
+### 4. Start the Frontend
 
 ```bash
 cd frontend
@@ -299,86 +187,88 @@ npm install
 npm run dev
 ```
 
-Runs on:
+- **Frontend URL:** `http://localhost:3000`
+- **Production build:** `npm run build && npm start`
 
-```
-http://localhost:3000
-```
-
----
-
-## ✅ Required Order
-
-Start services in this order:
-
-1. ML service
-2. Backend
-3. Frontend
-
-If the ML service is not running, background removal & image to ascii will return a 500 error.
-
+> **Startup Order:** Start `ml-service` (`:8000`) before `backend` (`:5000`) if using Background Removal. All other backend tools work without `ml-service`.
 
 ---
 
-## 📌 Roadmap
+## Environment Variables
 
-Loomi is being developed as a growing collection of high-performance image tools.  
-The goal is to continuously expand the platform with new utilities for developers, creators, and everyday users.
+| Variable | Service | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `ML_SERVICE_URL` | `backend` | Optional | `http://127.0.0.1:8000` | Base URL for the FastAPI ML service used by `/api/background`. |
+| `CLOUDINARY_CLOUD_NAME` | `backend` | For `/api/qr/image` | — | Cloudinary cloud name for hosting QR-linked images. |
+| `CLOUDINARY_API_KEY` | `backend` | For `/api/qr/image` | — | Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | `backend` | For `/api/qr/image` | — | Cloudinary API secret. |
+| `NEXT_PUBLIC_API_URL` | `frontend` | Optional | `http://localhost:5000` | Backend API base URL used by all tool components. |
+| `NEXT_PUBLIC_BACKEND_URL` | `frontend` | Optional | — | Pinged on `/` mount by `WakeBackend.tsx` to wake sleeping backend instances. |
 
-### ✅ Implemented Tools
-
-* [x] Image Converter
-* [x] Image Compressor
-* [x] Image Cropper
-* [x] Image Resizer
-* [x] Metadata Stripper
-* [x] Background Remover (ML Powered)
-* [x] Bulk Image Processing
-* [x] Image → ASCII Generator
-* [x] Image Blur Tool
-* [x] Image Filter Tool
-* [x] Image → QR Generator
-* [x] Palette Extractor
-* [x] Image Splitter
-* [x] Watermark & Stamp Studio
-
-### 🔜 Upcoming Tools
-
-* [ ] Batch Format Conversion
-* [ ] Image Watermarking
-* [ ] Image Format Optimizer
-* [ ] Image Color Adjustments
-* [ ] EXIF Metadata Viewer
-* [ ] Smart Image Upscaling (AI)
-
-### 🚀 Platform Expansion
-
-* [x] Drag & Drop multi-file processing
-* [ ] Public Loomi deployment
-* [ ] Developer API
-* [ ] CLI interface
-* [ ] Plugin-based tool architecture
+> **Note:** [backend/.env.example](backend/.env.example) currently lists `ML_SERVICE`, whereas [background.service.ts](backend/src/services/background.service.ts) reads `ML_SERVICE_URL`. Set `ML_SERVICE_URL` in `backend/.env` when overriding the default.
 
 ---
 
-## 🎯 Vision
+## API Reference
 
-Loomi aims to become a modern, developer-grade image toolkit with:
+All backend endpoints are mounted under `http://localhost:5000`. Unless noted otherwise, uploads use `multipart/form-data` with a `5 MB` limit per file (`upload.middleware.ts`).
 
-- Clean architecture
-- Strong validation
-- Performance-focused processing
-- ML-powered extensibility
-- Microservice-ready backend
-- Premium UI experience
+| Method | Endpoint | File Field | Key Parameters | Response |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/` | — | — | Plain text health check |
+| `POST` | `/api/convert` | `image` | `format` (`png\|jpeg\|webp\|avif\|gif\|tiff`) | Converted image buffer |
+| `POST` | `/api/compress` | `image` | `format`, `quality` (`1–100`) | Compressed image buffer |
+| `POST` | `/api/resize` | `file` | `width`, `height` (px) | Resized image buffer |
+| `POST` | `/api/crop` | `image` | `x`, `y`, `width`, `height` (no Multer size limit) | Cropped PNG buffer |
+| `POST` | `/api/strip-metadata` | `image` | — | Re-encoded image buffer |
+| `POST` | `/api/blur` | `image`, `mask` | — | Blurred PNG buffer |
+| `POST` | `/api/filter` | `image` | `filter` (`original\|bw\|warm\|cool\|sepia\|bright`) | Filtered PNG buffer |
+| `POST` | `/api/ascii` | `image` | `width`, `charset`, `customCharset`, `contrast`, `brightness`, `gamma`, `sharpen`, `autoLevels`, `dither`, `edge`, `color`, `theme`, `invert` (`413` on >5 MB) | JSON `{ ascii, width, height, cellAspect, colors? }` |
+| `POST` | `/api/palette` | `image` | — | JSON `{ palette: string[] }` |
+| `POST` | `/api/bulk` | `images` (max 20, 10 MB each) | Query: `operation` (`compress\|resize\|convert\|stripMetadata`), `format`, `quality`, `width`, `height` | `loomi-bulk-output.zip` |
+| `POST` | `/api/split` | `image` | `rows`, `cols` (`1–10`, `rows*cols >= 2`), `format` (`png\|jpeg\|webp`), `reverse` (`413` on >5 MB) | `loomi-split.zip` |
+| `POST` | `/api/watermark` | `image`, optional `logo` | `mode` (`text\|logo`), `text` (1–100 chars), `fontSize`, `color`, `bold`, `scale`, `opacity`, `rotation`, `layout` (`single\|tile`), `position`, `margin`, `gap`, `staggered`, `format`, `quality` (`413` on >5 MB) | Watermarked image (`png\|jpeg\|webp`) |
+| `POST` | `/api/background` | `image` | — (requires `ml-service`) | Transparent PNG buffer |
+| `POST` | `/api/qr/image` | `image` | — (requires Cloudinary) | JSON `{ imageUrl, qr }` |
 
-This is not just an image tool — it is a modular image processing platform.
-
+**ML Service (`http://localhost:8000`, Swagger at `/docs`):**
+- `POST /remove-bg` (`file`) — Wired to `/api/background`.
+- `POST /depth` (`file`, `mode`: `grayscale|color|overlay`) — Implemented in `ml-service/app.py`; not yet wired to backend or frontend.
+- `POST /upscale` (`file`) — Implemented in `ml-service/app.py` (Real-ESRGAN 4×); not yet wired to backend or frontend.
 
 ---
 
-## 📄 License
+## Current Project Status
 
-MIT
+- **Implemented & Available Locally:** 13 tools work out of the box with only `backend` and `frontend` running (or purely in-browser for Mockup Framer).
+- **Requires External Setup:** Background Removal requires `ml-service`; Image → QR requires Cloudinary credentials.
+- **Unwired / Incomplete:** `ml-service` `/depth` and `/upscale` endpoints are not connected to Express or Next.js; `WakeBackend.tsx` reads `NEXT_PUBLIC_BACKEND_URL` while tools read `NEXT_PUBLIC_API_URL`; no automated test suite (`backend` `"test"` script is a placeholder) or Docker/CI configuration is present yet.
 
 ---
+
+## Roadmap
+
+- [ ] Wire ML `/upscale` and `/depth` endpoints from `ml-service` into backend and frontend tools
+- [ ] Add automated unit and integration tests for backend services and frontend components
+- [ ] Add EXIF metadata viewer tool
+- [ ] Standardize Multer limits and error handling across all backend routes (including `/api/crop` and `/api/resize`)
+- [ ] Add Docker / Docker Compose and CI workflow configuration
+
+---
+
+## Contributing
+
+Contributions are welcome. Please review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) before opening a pull request.
+
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feat/your-feature`).
+3. Make your changes and verify typechecking and linting:
+   - `cd backend && npx tsc --noEmit`
+   - `cd frontend && npx tsc --noEmit && npm run lint`
+4. Open a pull request describing what changed and how to test it.
+
+---
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
