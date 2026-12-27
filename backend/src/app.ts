@@ -15,6 +15,7 @@ import qrRoutes from "./routes/qr.routes";
 import paletteRoutes from "./routes/palette.routes";
 import watermarkRoutes from "./routes/watermark.routes";
 import splitRoutes from "./routes/split.routes";
+import faviconRoutes from "./routes/favicon.routes";
 
 const app = express();
 
@@ -38,5 +39,6 @@ app.use("/api/qr", qrRoutes);
 app.use("/api/palette", paletteRoutes);
 app.use("/api/watermark", watermarkRoutes);
 app.use("/api/split", splitRoutes);
+app.use("/api/favicon", faviconRoutes);
 
 export default app;

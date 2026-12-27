@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+    AppWindow,
     ArrowRight,
     Crop,
     Frame,
@@ -23,7 +24,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type ToolCategory = "All" | "Optimize" | "Edit" | "Convert" | "Utilities";
+type ToolCategory =
+    | "All"
+    | "Optimize"
+    | "Edit"
+    | "Convert"
+    | "Utilities"
+    | "Developer Utilities";
 
 interface ToolItem {
     label: string;
@@ -45,7 +52,8 @@ interface ToolItem {
         | "palette"
         | "mockup"
         | "splitter"
-        | "watermark";
+        | "watermark"
+        | "favicon";
     tint: string;
 }
 
@@ -55,6 +63,7 @@ const CATEGORIES: ToolCategory[] = [
     "Edit",
     "Convert",
     "Utilities",
+    "Developer Utilities",
 ];
 
 const TOOLS: ToolItem[] = [
@@ -178,6 +187,14 @@ const TOOLS: ToolItem[] = [
         iconName: "watermark",
         tint: "bg-orange-50 text-orange-700 border-orange-200/70",
     },
+    {
+        label: "Favicon & App Icon Generator",
+        description: "Generate a complete favicon and app icon pack from a single logo.",
+        href: "/tools/favicon-generator",
+        category: "Developer Utilities",
+        iconName: "favicon",
+        tint: "bg-lime-50 text-lime-700 border-lime-200/80",
+    },
 ];
 
 function renderToolIcon(name: ToolItem["iconName"]) {
@@ -213,6 +230,8 @@ function renderToolIcon(name: ToolItem["iconName"]) {
             return <Grid3x3 className={cls} />;
         case "watermark":
             return <Stamp className={cls} />;
+        case "favicon":
+            return <AppWindow className={cls} />;
     }
 }
 
@@ -243,7 +262,7 @@ export default function ToolsDirectory() {
                         Image Toolbox
                     </h1>
                     <p className="mt-2 text-base text-[#475569] max-w-xl">
-                        15 fast image transformation, compression, and editing utilities.
+                        16 fast image transformation, compression, and developer utilities.
                     </p>
                 </div>
 
