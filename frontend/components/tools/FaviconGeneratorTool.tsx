@@ -83,7 +83,7 @@ function formatBytes(bytes: number): string {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function buildHtmlSnippet(includeManifest: boolean): string {
+function buildHtmlSnippet(includeManifest: boolean, themeColor: string): string {
     const lines = [
         '<link rel="icon" type="image/x-icon" href="/favicon.ico">',
         '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
@@ -96,6 +96,7 @@ function buildHtmlSnippet(includeManifest: boolean): string {
     if (includeManifest) {
         lines.push('<link rel="manifest" href="/site.webmanifest">');
     }
+    lines.push(`<meta name="theme-color" content="${themeColor.trim() || "#ffffff"}">`);
     return lines.join("\n");
 }
 
@@ -337,7 +338,7 @@ export default function FaviconGeneratorTool() {
                 zipFilename,
                 assetCount: assetsList.length,
                 assets: assetsList,
-                htmlSnippet: buildHtmlSnippet(includeManifest),
+                htmlSnippet: buildHtmlSnippet(includeManifest, themeColor),
             });
 
             triggerDownload(zipUrl, zipFilename);

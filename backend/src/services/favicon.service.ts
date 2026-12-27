@@ -220,7 +220,19 @@ export function buildWebManifest(options: FaviconOptions): string {
     return JSON.stringify(manifest, null, 2) + "\n";
 }
 
-export function buildHtmlSnippet(includeManifest: boolean): string {
+function escapeHtml(text: string): string {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+export function buildHtmlSnippet(
+    includeManifest: boolean,
+    themeColor = "#ffffff"
+): string {
     const lines = [
         '<link rel="icon" type="image/x-icon" href="/favicon.ico">',
         '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
@@ -235,7 +247,36 @@ export function buildHtmlSnippet(includeManifest: boolean): string {
         lines.push('<link rel="manifest" href="/site.webmanifest">');
     }
 
+    lines.push(`<meta name="theme-color" content="${escapeHtml(themeColor)}">`);
+
     return lines.join("\n") + "\n";
+}
+
+export function buildHtmlDocument(options: FaviconOptions): string {
+    const headLinks = buildHtmlSnippet(
+        options.includeManifest,
+        options.themeColor
+    )
+        .trim()
+        .split("\n")
+        .map((line) => `  ${line}`)
+        .join("\n");
+
+    return [
+        "<!DOCTYPE html>",
+        '<html lang="en">',
+        "<head>",
+        '  <meta charset="UTF-8">',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+        `  <title>${escapeHtml(options.appName)}</title>`,
+        "",
+        headLinks,
+        "</head>",
+        "<body>",
+        "</body>",
+        "</html>",
+        "",
+    ].join("\n");
 }
 
 export function buildReadme(
@@ -243,7 +284,10 @@ export function buildReadme(
     generatedFiles: string[]
 ): string {
     const fileList = generatedFiles.map((f) => `  - ${f}`).join("\n");
-    const htmlSnippet = buildHtmlSnippet(options.includeManifest).trim();
+    const htmlSnippet = buildHtmlSnippet(
+        options.includeManifest,
+        options.themeColor
+    ).trim();
 
     return [
         "Loomi Favicon & App Icon Pack",
@@ -419,9 +463,10 @@ export async function generateFaviconPack(
         });
     }
 
+    const htmlDocument = buildHtmlDocument(options);
     assets.push({
         entryPath: "favicon-pack/favicon-integration.html",
-        buffer: Buffer.from(buildHtmlSnippet(options.includeManifest), "utf8"),
+        buffer: Buffer.from(htmlDocument, "utf8"),
     });
 
     if (options.includeReadme) {

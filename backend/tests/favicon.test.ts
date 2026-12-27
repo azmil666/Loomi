@@ -255,13 +255,26 @@ describe("POST /api/favicon", () => {
         assert.equal(manifest.icons.length, 2);
         assert.equal(manifest.icons[0].purpose, "any");
 
-        // Verify HTML snippet
-        const html = entries
-            .find((e) => e.name === "favicon-pack/favicon-integration.html")!
-            .data.toString("utf8");
+        // Verify HTML document in ZIP
+        const htmlEntry = entries.find(
+            (e) => e.name === "favicon-pack/favicon-integration.html"
+        )!;
+        assert.ok(htmlEntry.data.length > 0, "favicon-integration.html must not be empty");
+        const html = htmlEntry.data.toString("utf8");
+        assert.ok(html.startsWith("<!DOCTYPE html>"), "Expected HTML5 doctype");
+        assert.ok(html.includes('<meta charset="UTF-8">'));
+        assert.ok(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1.0">'));
+        assert.ok(html.includes("<title>My App</title>"));
         assert.ok(html.includes('href="/favicon.ico"'));
+        assert.ok(html.includes('href="/favicon-16x16.png"'));
+        assert.ok(html.includes('href="/favicon-32x32.png"'));
+        assert.ok(html.includes('href="/favicon-48x48.png"'));
+        assert.ok(html.includes('href="/favicon-96x96.png"'));
+        assert.ok(html.includes('href="/favicon-192x192.png"'));
         assert.ok(html.includes('href="/apple-touch-icon.png"'));
         assert.ok(html.includes('href="/site.webmanifest"'));
+        assert.ok(html.includes('<meta name="theme-color" content="#ffffff">'));
+        assert.ok(html.includes("</head>") && html.includes("<body>") && html.includes("</body>") && html.includes("</html>"));
     });
 
     it("accepts valid square JPEG and WebP inputs", async () => {
@@ -367,6 +380,44 @@ describe("POST /api/favicon", () => {
         assert.equal(manifest.short_name, "Loomi");
         assert.equal(manifest.theme_color, "#a3e635");
         assert.equal(manifest.background_color, "#0f172a");
+
+        const customHtml = entries
+            .find((e) => e.name === "favicon-pack/favicon-integration.html")!
+            .data.toString("utf8");
+        assert.ok(customHtml.includes("<title>Loomi Studio</title>"));
+        assert.ok(customHtml.includes('<meta name="theme-color" content="#a3e635">'));
+        assert.ok(customHtml.includes('href="/site.webmanifest"'));
+    });
+
+    it("omits manifest link from favicon-integration.html when includeManifest=false and escapes title", async () => {
+        const pngBuf = await makeSquarePng(64, { r: 0, g: 128, b: 255, alpha: 1 });
+        const res = await postFavicon(
+            baseUrl,
+            {
+                name: "logo.png",
+                buffer: pngBuf,
+                type: "image/png",
+            },
+            {
+                includeManifest: "false",
+                includeReadme: "false",
+                appName: "Acme <Docs> & Co",
+                themeColor: "#123",
+            }
+        );
+
+        assert.equal(res.status, 200);
+        const entries = parseZipEntries(res.body);
+        assert.ok(!entries.some((e) => e.name.endsWith("site.webmanifest")));
+
+        const htmlEntry = entries.find(
+            (e) => e.name === "favicon-pack/favicon-integration.html"
+        )!;
+        assert.ok(htmlEntry.data.length > 0);
+        const html = htmlEntry.data.toString("utf8");
+        assert.ok(!html.includes('href="/site.webmanifest"'));
+        assert.ok(html.includes("<title>Acme &lt;Docs&gt; &amp; Co</title>"));
+        assert.ok(html.includes('<meta name="theme-color" content="#112233">'));
     });
 
     it("rejects non-square images with a clear message", async () => {
