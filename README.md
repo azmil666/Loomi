@@ -33,7 +33,7 @@ Loomi is a modular, multi-service image utility suite designed around fast in-me
 
 ## Features
 
-All 15 tools have working frontend pages under `/tools/*`. Tools that depend on the Python ML microservice or external cloud credentials are labeled below.
+All 16 tools have working frontend pages under `/tools/*`. Tools that depend on the Python ML microservice or external cloud credentials are labeled below.
 
 ### Conversion & Optimization
 - **Image Converter** (`/tools/converter`) — Convert between PNG, JPEG, WebP, AVIF, GIF, and TIFF with before/after size comparison.
@@ -52,6 +52,7 @@ All 15 tools have working frontend pages under `/tools/*`. Tools that depend on 
 - **Image → ASCII** (`/tools/ascii`) — Sharp-powered luminance pipeline with calibrated cell metrics, presets, auto-levels, tone controls, Sobel edge boost, Floyd-Steinberg / Bayer 4×4 dithering, optional color output, and `.txt` / `.html` / `.png` export.
 - **Palette Generator** (`/tools/palette`) — Extracts up to 6 dominant hex color swatches (`get-image-colors` + Sharp) with one-click clipboard copy.
 - **Mockup Framer** (`/tools/mockup`) — 100% client-side HTML5 Canvas tool for framing screenshots in browser, macOS, or iPhone frames with custom gradients, grain, shadows, and `1×`/`2×`/`3×` PNG/JPEG/WebP export.
+- **Favicon & App Icon Generator** (`/tools/favicon-generator`) — Generate a complete favicon and app icon pack (`favicon.ico` 16×16 & 32×32, 16×16–512×512 PNGs, `apple-touch-icon.png`, `site.webmanifest`, HTML snippet, and `README.txt`) as a ZIP from a single square logo.
 
 ### Batch Processing
 - **Bulk Processor** (`/tools/bulk`) — Upload up to 20 images (`10 MB` max per file) to compress, resize, convert, or strip metadata in one request, returned as `loomi-bulk-output.zip`.
@@ -226,6 +227,7 @@ All backend endpoints are mounted under `http://localhost:5000`. Unless noted ot
 | `POST` | `/api/bulk` | `images` (max 20, 10 MB each) | Query: `operation` (`compress\|resize\|convert\|stripMetadata`), `format`, `quality`, `width`, `height` | `loomi-bulk-output.zip` |
 | `POST` | `/api/split` | `image` | `rows`, `cols` (`1–10`, `rows*cols >= 2`), `format` (`png\|jpeg\|webp`), `reverse` (`413` on >5 MB) | `loomi-split.zip` |
 | `POST` | `/api/watermark` | `image`, optional `logo` | `mode` (`text\|logo`), `text` (1–100 chars), `fontSize`, `color`, `bold`, `scale`, `opacity`, `rotation`, `layout` (`single\|tile`), `position`, `margin`, `gap`, `staggered`, `format`, `quality` (`413` on >5 MB) | Watermarked image (`png\|jpeg\|webp`) |
+| `POST` | `/api/favicon` | `image` | `background` (`transparent` or HEX), `padding` (`0–30`), `filename`, `includeManifest`, `includeReadme`, `appName`, `shortName`, `themeColor`, `backgroundColor` (`413` on >5 MB) | `favicon-pack.zip` |
 | `POST` | `/api/background` | `image` | — (requires `ml-service`) | Transparent PNG buffer |
 | `POST` | `/api/qr/image` | `image` | — (requires Cloudinary) | JSON `{ imageUrl, qr }` |
 
