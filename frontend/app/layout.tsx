@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
+import { JetBrains_Mono } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WakeBackend from "@/components/WakeBackend";
 import { Toaster } from "sonner";
 
-const plusJakarta = Plus_Jakarta_Sans({
-    subsets: ["latin"],
+const plusJakarta = localFont({
+    src: "./fonts/PlusJakartaSans-Variable-Latin.woff2",
     variable: "--font-jakarta",
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "200 800",
+    display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -57,6 +60,8 @@ export default function RootLayout({
                     />
 
                     <main className="flex-1 w-full">{children}</main>
+
+                    <WakeBackend />
 
                     <Footer />
                 </MotionConfig>
