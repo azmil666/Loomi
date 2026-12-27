@@ -15,7 +15,6 @@ import {
     Stamp,
     Wand2,
 } from "lucide-react";
-import WakeBackend from "@/components/WakeBackend";
 
 const GITHUB_DOCS_URL = "https://github.com/azmil666/Loomi";
 
@@ -57,8 +56,6 @@ const PREVIEW_TOOLS = [
 export default function Home() {
     return (
         <div className="relative overflow-hidden bg-gradient-to-b from-sky-100/80 via-[#F8FAFC] to-lime-50/40">
-            <WakeBackend />
-
             {/* Subtle Organic Horizon Backdrop */}
             <div
                 aria-hidden="true"

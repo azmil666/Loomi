@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WakeBackend from "@/components/WakeBackend";
 import { Toaster } from "sonner";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -57,6 +58,8 @@ export default function RootLayout({
                     />
 
                     <main className="flex-1 w-full">{children}</main>
+
+                    <WakeBackend />
 
                     <Footer />
                 </MotionConfig>
